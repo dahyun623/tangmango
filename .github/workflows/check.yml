@@ -2,6 +2,9 @@ name: 연결 확인
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/check.yml"]
 
 permissions:
   contents: read
