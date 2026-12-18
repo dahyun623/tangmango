@@ -229,7 +229,6 @@ def s_closing(sources):
   <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
     <img src="{AVATAR}" alt="탕망고 로고" style="width:300px;height:300px;border-radius:50%;box-shadow:0 16px 30px rgba(23,23,28,0.25)">
     <div style="margin-top:44px;font-size:96px;font-weight:900;letter-spacing:-0.04em">탕망고</div>
-    <div style="margin-top:26px;font-size:48px;font-weight:800;line-height:1.4">포켓몬 카드 소식,<br>매일 정리해요</div>
     <div class="follow"><img src="{icon('bell')}">팔로우하고 받아보기</div>
   </div>
   <div style="text-align:center;font-size:24px;font-weight:700;color:#5A4300">{html.escape(sources)}</div>""")
