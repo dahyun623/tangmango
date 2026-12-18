@@ -2,7 +2,8 @@
 
 탕망고는 인스타그램·스레드 **@tangmango_card** 에 올라가는 포켓몬 카드 소식 카드뉴스 계정이다.
 매일 소식을 조사해 **후보 여러 편을 순위대로** 만들어 올리면, GitHub Actions 「카드뉴스 만들기·게시」가 후보마다 표지 사진을 붙여 그리고 승인 대기로 만든다.
-주인(다현)은 순위 목록을 보고 **올리고 싶은 것만 승인**한다. 승인된 것만 게시된다.
+- **1위**는 다현이 막지 않으면 매일 18시쯤 「1위 자동 게시」가 알아서 올린다 (막으려면 그 전에 Reject).
+- **2위 아래**는 다현이 승인한 것만 올라간다.
 **게시 여부는 다현이 GitHub에서 승인할 때만 결정된다. 이 작업은 만들고 올리는 데까지만 한다.**
 
 ## 1. 후보 찾기와 순위 (지난 24~48시간)
@@ -37,7 +38,8 @@
 - 승인이 며칠 늦어질 수 있으니 "오늘", "내일" 대신 날짜(예: 12월 19일)를 쓴다.
 
 ## 4. 원고 쓰기 → `studio/drafts/<slug>.json` (후보 하나에 파일 하나)
-- slug: `YYYY-MM-DD-짧은-영어-단어` (예: `2026-12-20-terastal-festival-preorder`)
+- slug: `YYYY-MM-DD-짧은-영어-단어` (예: `2026-12-20-terastal-festival-preorder`). 날짜는 **오늘(한국 시간)** 날짜.
+- `rank` (**필수**): 순위 숫자 (1, 2, 3 ...). 1위는 막지 않으면 저녁에 자동으로 올라가니, 가장 확실하고 중요한 것을 1위로 둔다.
 - 말투: 해요체, 짧게. 한 장에 한 가지만.
 - 슬라이드: 첫 장 `cover` + 본문 2~5장 (`hero`, `list`, `number`, `bullets` 중 골라 섞기). 마무리 장은 자동으로 붙는다.
 - 제목은 2줄(표지는 3줄)까지, 한 줄 9자 안팎. 강조할 말은 `[[ ]]` 로 감싼다. 줄바꿈은 `\n`.
@@ -66,6 +68,7 @@ git push
 - push 하면 「카드뉴스 만들기·게시」가 그 후보를 그려서 승인 대기로 만든다 (2분쯤).
 
 ## 7. 다현에게 보내는 순위 목록 (짧게)
-- 오늘 후보 수와 한 줄 요약.
-- 순위마다 한 줄: `N위 제목 — 왜 중요한지 한 문장 — 출처 링크`.
-- 승인하러 가기: https://github.com/dahyun623/tangmango/actions (각 줄의 `[N위] 제목` 을 눌러 Review deployments → 올릴 것은 Approve and deploy, 안 올릴 것은 Reject 또는 그냥 둔다).
+- push 할 때마다 커밋 주소(SHA)를 적어 두고, 다 올린 뒤 1분쯤 기다렸다가 후보마다 승인 화면 주소를 찾는다:
+  `curl -s "https://api.github.com/repos/dahyun623/tangmango/actions/workflows/card-news.yml/runs?head_sha=<SHA>"` 의 `html_url`. 못 찾으면 https://github.com/dahyun623/tangmango/actions 를 쓴다.
+- 순위마다 한 줄: `N위 제목 — 왜 중요한지 한 문장 — 승인 화면 링크 — 출처 링크`.
+- 안내 두 줄: "1위는 막지 않으면 저녁 6시쯤 자동으로 올라가요. 막으려면 1위 링크에서 Review deployments → Reject." / "2위 아래는 올리고 싶은 것만 링크에서 Review deployments → Approve and deploy."

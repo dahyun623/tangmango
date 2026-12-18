@@ -9,6 +9,7 @@ Photo: studio/photos/<slug>.jpg|jpeg|png|webp 가 있으면 표지에 크게 들
 Spec (see studio/HOW_TO_POST.md for the full guide):
 {
   "slug": "2026-12-20-short-english-words",
+  "rank": 1,
   "sources": "출처: 포켓몬코리아, ○○뉴스 (12월 19일)",
   "caption": "인스타 캡션 ...",
   "threads": "스레드 글 (500자 이내) ...",
