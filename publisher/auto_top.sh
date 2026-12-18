@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# 오늘(한국 시간) 1위 후보가 승인도 거절도 안 된 채 기다리고 있으면,
+# 그 승인 대기를 취소하고 바로 인스타그램·스레드에 게시한다.
+# 이미 승인됐거나(게시됨) 거절됐으면 아무것도 안 한다.
+set -euo pipefail
+
+TODAY=$(TZ=Asia/Seoul date +%F)
+SLUG="${SLUG:-}"
+if [ -z "$SLUG" ]; then
+  SLUG=$(python3 - "$TODAY" <<'PY'
+import json, pathlib, sys
+today = sys.argv[1]
+for p in sorted(pathlib.Path("studio/drafts").glob(f"{today}-*.json")):
+    try:
+        spec = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        continue
+    if spec.get("rank") == 1:
+        print(p.stem)
+        break
+PY
+)
+fi
+[ -n "$SLUG" ] || { echo "오늘($TODAY) 1위 후보 없음"; exit 0; }
+[ -d "posts/$SLUG" ] || { echo "아직 그려지지 않음: $SLUG"; exit 0; }
+
+COMMIT=$(git log --diff-filter=A -1 --format=%H -- "studio/drafts/$SLUG.json")
+read -r RUN_ID STATUS CONCLUSION < <(
+  gh run list --workflow card-news.yml --commit "$COMMIT" --limit 20 \
+    --json databaseId,status,conclusion,displayTitle |
+  python3 -c '
+import json, sys
+slug = sys.argv[1]
+runs = json.load(sys.stdin)
+named = [r for r in runs if r["displayTitle"] == slug]
+r = (named or runs or [None])[0]
+print(r["databaseId"], r["status"], r["conclusion"] or "-") if r else print("- - -")
+' "$SLUG"
+)
+echo "1위: $SLUG / 실행 $RUN_ID / 상태 $STATUS $CONCLUSION"
+if [ "$STATUS" != "waiting" ]; then
+  echo "이미 승인·거절됐거나 진행 중이라 그대로 둠"
+  exit 0
+fi
+
+gh run cancel "$RUN_ID"
+if [ "${DRY_RUN:-false}" = "true" ]; then
+  echo "시험 실행이라 게시는 하지 않음"
+  exit 0
+fi
+SHA=$(git rev-parse HEAD) python3 publisher/publish.py "posts/$SLUG"
