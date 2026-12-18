@@ -1,8 +1,10 @@
 name: 카드뉴스 만들기·게시
+run-name: ${{ github.event.inputs.draft || github.event.head_commit.message }}
 
-# studio/drafts/<slug>.json 원고가 올라오면:
+# studio/drafts/<slug>.json 원고가 올라오면 원고 하나마다 실행 하나:
 #   사진 가져오기(studio/fetch_photo.py 가 있을 때만) → 카드뉴스 그리기 → posts/<slug> 저장
 #   → 다현 승인(approval) → 인스타그램·스레드 게시
+# 한 번에 원고 여러 개가 올라오면 원고마다 실행을 따로 띄운다 (승인을 하나씩 고를 수 있게).
 on:
   push:
     branches: [main]
@@ -13,15 +15,49 @@ on:
         description: "studio/drafts/ 아래 원고 이름 (.json 빼고)"
         required: true
 
-concurrency:
-  group: card-news
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
 jobs:
+  pick:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    outputs:
+      slug: ${{ steps.find.outputs.slug }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: find
+        name: 원고 찾기
+        env:
+          INPUT_DRAFT: ${{ github.event.inputs.draft }}
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$INPUT_DRAFT" ]; then
+            SLUGS="$INPUT_DRAFT"
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            SLUGS=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- 'studio/drafts/*.json' | xargs -r -n1 basename | sed 's/\.json$//')
+          else
+            SLUGS=$(git diff-tree --root --no-commit-id --name-only --diff-filter=AM -r HEAD -- 'studio/drafts/*.json' | xargs -r -n1 basename | sed 's/\.json$//')
+          fi
+          SLUGS=$(for s in $SLUGS; do [ -f "studio/drafts/$s.json" ] && echo "$s"; done)
+          COUNT=$(echo "$SLUGS" | grep -c . || true)
+          if [ "$COUNT" = "1" ]; then
+            echo "slug=$SLUGS" >> "$GITHUB_OUTPUT"
+          elif [ "$COUNT" -gt 1 ]; then
+            for s in $SLUGS; do
+              echo "따로 실행: $s"
+              gh workflow run card-news.yml --ref main -f draft="$s"
+            done
+          fi
+
   render:
+    needs: pick
+    if: needs.pick.outputs.slug != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -31,21 +67,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          ref: main
+          fetch-depth: 0
 
       - id: find
-        name: 원고 찾기
+        name: 원고 확인
         env:
-          INPUT_DRAFT: ${{ github.event.inputs.draft }}
+          SLUG: ${{ needs.pick.outputs.slug }}
         run: |
-          if [ -n "$INPUT_DRAFT" ]; then
-            SLUG="$INPUT_DRAFT"
-          else
-            SLUG=$(git diff-tree --no-commit-id --name-only --diff-filter=AM -r HEAD -- 'studio/drafts/*.json' | xargs -r -n1 basename | sed 's/\.json$//' | tail -1)
-          fi
-          if [ -n "$SLUG" ] && [ -f "studio/drafts/$SLUG.json" ]; then
-            echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
-          fi
+          if [ -f "studio/drafts/$SLUG.json" ]; then echo "slug=$SLUG" >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/setup-python@v5
         if: steps.find.outputs.slug != ''
@@ -80,7 +110,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "posts/$SLUG"
           git diff --cached --quiet || git commit -q -m "Render: $SLUG"
-          git push -q origin HEAD:main
+          # 다른 원고가 동시에 저장할 수 있어서 몇 번 다시 시도한다
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && break
+            sleep $((i * 4))
+          done
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: 미리보기
