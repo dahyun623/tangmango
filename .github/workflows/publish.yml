@@ -1,0 +1,62 @@
+name: 카드뉴스 게시
+
+on:
+  push:
+    branches: [main]
+    paths: ["posts/**"]
+  workflow_dispatch:
+    inputs:
+      post:
+        description: "게시할 posts/ 아래 폴더 이름"
+        required: true
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    outputs:
+      post: ${{ steps.find.outputs.post }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: find
+        env:
+          INPUT_POST: ${{ github.event.inputs.post }}
+        run: |
+          if [ -n "$INPUT_POST" ]; then
+            POST="$INPUT_POST"
+          else
+            POST=$(git diff-tree --root --no-commit-id --name-only -r HEAD -- posts/ | cut -d/ -f2 | sort -u | tail -1)
+          fi
+          if [ -n "$POST" ] && [ -d "posts/$POST" ]; then
+            echo "post=$POST" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 미리보기
+        if: steps.find.outputs.post != ''
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          POST: ${{ steps.find.outputs.post }}
+        run: python3 publisher/preview.py "posts/$POST" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: preview
+    if: needs.preview.outputs.post != ''
+    runs-on: ubuntu-latest
+    environment: approval
+    steps:
+      - uses: actions/checkout@v4
+      - name: 인스타그램·스레드 게시
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          POST: ${{ needs.preview.outputs.post }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+        run: python3 publisher/publish.py "posts/$POST"

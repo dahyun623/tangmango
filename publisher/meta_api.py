@@ -1,0 +1,110 @@
+"""Small helpers for the Instagram (Unified Login) and Threads APIs. Standard library only."""
+import json
+import os
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+FB_GRAPH = "https://graph.facebook.com/v25.0"
+THREADS_GRAPH = "https://graph.threads.net/v1.0"
+
+
+class ApiError(RuntimeError):
+    pass
+
+
+def _request(method, url, params):
+    data = None
+    if method == "GET":
+        url = url + "?" + urllib.parse.urlencode(params)
+    else:
+        data = urllib.parse.urlencode(params).encode()
+    req = urllib.request.Request(url, data=data, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return json.loads(resp.read().decode())
+    except urllib.error.HTTPError as e:
+        body = e.read().decode(errors="replace")
+        try:
+            err = json.loads(body).get("error", body)
+        except ValueError:
+            err = body
+        raise ApiError(f"{method} {url.split('?')[0]} -> HTTP {e.code}: {err}") from None
+
+
+def get(url, **params):
+    return _request("GET", url, params)
+
+
+def post(url, **params):
+    return _request("POST", url, params)
+
+
+def env(name):
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise SystemExit(f"설정 값 {name} 이(가) 비어 있어요. GitHub 저장소 Secrets에 넣어 주세요.")
+    return value
+
+
+# ---------- Instagram (graph.facebook.com, Business Integration System User token) ----------
+
+def ig_wait_ready(container_id, token, tries=30, delay=5):
+    for _ in range(tries):
+        status = get(f"{FB_GRAPH}/{container_id}", fields="status_code", access_token=token).get("status_code")
+        if status == "FINISHED":
+            return
+        if status in ("ERROR", "EXPIRED"):
+            raise ApiError(f"Instagram 컨테이너 {container_id} 상태: {status}")
+        time.sleep(delay)
+    raise ApiError(f"Instagram 컨테이너 {container_id} 가 제시간에 준비되지 않았어요")
+
+
+def ig_publish_carousel(ig_user_id, token, image_urls, caption):
+    children = []
+    for url in image_urls:
+        res = post(f"{FB_GRAPH}/{ig_user_id}/media", image_url=url, is_carousel_item="true", access_token=token)
+        children.append(res["id"])
+    for cid in children:
+        ig_wait_ready(cid, token)
+    carousel = post(
+        f"{FB_GRAPH}/{ig_user_id}/media",
+        media_type="CAROUSEL",
+        children=",".join(children),
+        caption=caption,
+        access_token=token,
+    )["id"]
+    ig_wait_ready(carousel, token)
+    published = post(f"{FB_GRAPH}/{ig_user_id}/media_publish", creation_id=carousel, access_token=token)
+    return published["id"]
+
+
+# ---------- Threads (graph.threads.net) ----------
+
+def threads_me(token):
+    return get(f"{THREADS_GRAPH}/me", fields="id,username", access_token=token)
+
+
+def threads_publish_carousel(token, image_urls, text):
+    user_id = threads_me(token)["id"]
+    children = []
+    for url in image_urls:
+        res = post(
+            f"{THREADS_GRAPH}/{user_id}/threads",
+            media_type="IMAGE",
+            image_url=url,
+            is_carousel_item="true",
+            access_token=token,
+        )
+        children.append(res["id"])
+    carousel = post(
+        f"{THREADS_GRAPH}/{user_id}/threads",
+        media_type="CAROUSEL",
+        children=",".join(children),
+        text=text,
+        access_token=token,
+    )["id"]
+    time.sleep(30)  # Threads recommends waiting before publishing a container
+    published = post(f"{THREADS_GRAPH}/{user_id}/threads_publish", creation_id=carousel, access_token=token)
+    return published["id"]
