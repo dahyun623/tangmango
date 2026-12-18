@@ -86,6 +86,19 @@ def threads_me(token):
     return get(f"{THREADS_GRAPH}/me", fields="id,username", access_token=token)
 
 
+def threads_wait_ready(container_id, token, tries=36, delay=5):
+    """스레드 컨테이너가 처리 완료(FINISHED)될 때까지 기다린다."""
+    for _ in range(tries):
+        res = get(f"{THREADS_GRAPH}/{container_id}", fields="status,error_message", access_token=token)
+        status = res.get("status")
+        if status == "FINISHED":
+            return
+        if status in ("ERROR", "EXPIRED"):
+            raise ApiError(f"스레드 컨테이너 {container_id} 상태: {status} {res.get('error_message', '')}")
+        time.sleep(delay)
+    raise ApiError(f"스레드 컨테이너 {container_id} 가 {tries * delay}초 안에 준비되지 않았어요")
+
+
 def threads_publish_carousel(token, image_urls, text):
     user_id = threads_me(token)["id"]
     children = []
@@ -98,6 +111,8 @@ def threads_publish_carousel(token, image_urls, text):
             access_token=token,
         )
         children.append(res["id"])
+    for cid in children:  # 사진이 다 처리된 뒤에 묶어야 한다
+        threads_wait_ready(cid, token)
     carousel = post(
         f"{THREADS_GRAPH}/{user_id}/threads",
         media_type="CAROUSEL",
@@ -105,6 +120,7 @@ def threads_publish_carousel(token, image_urls, text):
         text=text,
         access_token=token,
     )["id"]
-    time.sleep(30)  # Threads recommends waiting before publishing a container
+    time.sleep(10)
+    threads_wait_ready(carousel, token)
     published = post(f"{THREADS_GRAPH}/{user_id}/threads_publish", creation_id=carousel, access_token=token)
     return published["id"]

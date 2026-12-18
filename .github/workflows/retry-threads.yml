@@ -1,0 +1,22 @@
+name: 스레드만 다시 게시 (일회용)
+
+# 인스타는 올라갔는데 스레드만 실패한 글을 스레드에만 다시 올린다. 끝나면 이 파일은 지운다.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/retry-threads.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  threads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 스레드 게시
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+        run: python3 publisher/publish.py posts/2026-12-19-jp-psa10-weekly-movers threads
