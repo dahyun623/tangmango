@@ -240,7 +240,10 @@ def main():
         raise SystemExit("본문 슬라이드는 2~8장이어야 해요 (마무리 장은 자동으로 붙어요)")
     if slides[0]["type"] != "cover":
         raise SystemExit("첫 장은 cover 여야 해요")
-    threads = spec.get("threads") or spec["caption"]
+    threads = (spec.get("threads") or spec["caption"]).strip()
+    links = [u.strip() for u in spec.get("links", []) if u.strip()]
+    if links:  # 스레드는 링크가 눌리니까 원문 링크를 끝에 붙임
+        threads += "\n\n원문: " + "\n".join(links)
     if len(threads) > 500:
         raise SystemExit(f"threads 글이 500자를 넘어요 ({len(threads)}자)")
 
