@@ -1,9 +1,7 @@
-name: 카드뉴스 게시
+name: 카드뉴스 다시 게시 (수동)
 
+# 평소 게시는 「카드뉴스 만들기·게시」가 한다. 이건 이미 그려진 posts/ 폴더를 손으로 다시 올릴 때만 쓴다.
 on:
-  push:
-    branches: [main]
-    paths: ["posts/**"]
   workflow_dispatch:
     inputs:
       post:

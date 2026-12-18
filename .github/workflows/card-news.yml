@@ -1,0 +1,112 @@
+name: 카드뉴스 만들기·게시
+
+# studio/drafts/<slug>.json 원고가 올라오면:
+#   사진 가져오기(studio/fetch_photo.py 가 있을 때만) → 카드뉴스 그리기 → posts/<slug> 저장
+#   → 다현 승인(approval) → 인스타그램·스레드 게시
+on:
+  push:
+    branches: [main]
+    paths: ["studio/drafts/*.json"]
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: "studio/drafts/ 아래 원고 이름 (.json 빼고)"
+        required: true
+
+concurrency:
+  group: card-news
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      slug: ${{ steps.find.outputs.slug }}
+      sha: ${{ steps.save.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - id: find
+        name: 원고 찾기
+        env:
+          INPUT_DRAFT: ${{ github.event.inputs.draft }}
+        run: |
+          if [ -n "$INPUT_DRAFT" ]; then
+            SLUG="$INPUT_DRAFT"
+          else
+            SLUG=$(git diff-tree --no-commit-id --name-only --diff-filter=AM -r HEAD -- 'studio/drafts/*.json' | xargs -r -n1 basename | sed 's/\.json$//' | tail -1)
+          fi
+          if [ -n "$SLUG" ] && [ -f "studio/drafts/$SLUG.json" ]; then
+            echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.find.outputs.slug != ''
+        with:
+          python-version: "3.12"
+
+      - name: 준비
+        if: steps.find.outputs.slug != ''
+        run: pip install --quiet playwright pillow
+
+      - name: 사진 가져오기
+        if: steps.find.outputs.slug != '' && hashFiles('studio/fetch_photo.py') != ''
+        env:
+          SLUG: ${{ steps.find.outputs.slug }}
+        run: |
+          mkdir -p studio/photos
+          python3 studio/fetch_photo.py "studio/drafts/$SLUG.json" || echo "::warning::사진을 못 가져와서 사진 없이 만들어요"
+
+      - name: 카드뉴스 그리기
+        if: steps.find.outputs.slug != ''
+        env:
+          SLUG: ${{ steps.find.outputs.slug }}
+        run: python3 studio/render.py "studio/drafts/$SLUG.json"
+
+      - id: save
+        name: 저장
+        if: steps.find.outputs.slug != ''
+        env:
+          SLUG: ${{ steps.find.outputs.slug }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "posts/$SLUG"
+          git diff --cached --quiet || git commit -q -m "Render: $SLUG"
+          git push -q origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: 미리보기
+        if: steps.find.outputs.slug != ''
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ steps.save.outputs.sha }}
+          SLUG: ${{ steps.find.outputs.slug }}
+        run: python3 publisher/preview.py "posts/$SLUG" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: render
+    # test- 로 시작하는 원고는 그리기만 확인하고 게시하지 않는다
+    if: needs.render.outputs.slug != '' && !startsWith(needs.render.outputs.slug, 'test-')
+    runs-on: ubuntu-latest
+    environment: approval
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.render.outputs.sha }}
+      - name: 인스타그램·스레드 게시
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ needs.render.outputs.sha }}
+          POST: ${{ needs.render.outputs.slug }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+        run: python3 publisher/publish.py "posts/$POST"

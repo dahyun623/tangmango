@@ -1,6 +1,10 @@
 """Render a card-news post from a JSON spec into posts/<slug>/ (01.jpg ..., caption.txt, threads.txt).
 
-Usage:  python3 studio/render.py studio/drafts/<slug>.json [--sheet /tmp/sheet.png]
+Usage:  python3 studio/render.py studio/drafts/<slug>.json [--sheet /tmp/sheet.png] [--out /tmp/check]
+        (--out: 확인용으로 posts/ 대신 다른 폴더에 그림)
+
+Photo: studio/photos/<slug>.jpg|jpeg|png|webp 가 있으면 표지에 크게 들어간다.
+       사진 아래 출처 문구는 studio/photos/<slug>.txt 첫 줄 → 원고 "photo_credit" → "사진: <sources>" 순서로 정한다.
 
 Spec (see studio/HOW_TO_POST.md for the full guide):
 {
@@ -8,6 +12,8 @@ Spec (see studio/HOW_TO_POST.md for the full guide):
   "sources": "출처: 포켓몬코리아, ○○뉴스 (12월 19일)",
   "caption": "인스타 캡션 ...",
   "threads": "스레드 글 (500자 이내) ...",
+  "links": ["https://원문 기사 주소"],
+  "photo_credit": "사진: 포켓몬코리아 (선택)",
   "slides": [
     {"type": "cover",   "tag": "12월 20일 발매", "title": "첫 줄\\n둘째 줄\\n셋째 줄", "art": {"main": "phone", "side": "slab", "accent": "sparkles"}},
     {"type": "hero",    "title": "팩을 열면\\n[[진짜 카드]]가 나와요", "art": {"main": "package", "side": "slab", "accent": "sparkles"}, "caption": "한두 줄 설명"},
@@ -20,6 +26,7 @@ A closing slide (logo, follow, sources) is added automatically at the end.
 """
 import base64
 import html
+import io
 import json
 import pathlib
 import re
@@ -29,6 +36,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 REPO = ROOT.parent
 ICONS = ROOT / "icons"
+PHOTOS = ROOT / "photos"
+PHOTO = None  # (data uri, credit) for the cover, set in main()
 
 MANGO = "#FFB300"
 SOFT = "#FFE6A6"
@@ -39,7 +48,7 @@ SUB = "#4A4A55"
 # ---------------------------------------------------------------- helpers
 
 def data_uri(path):
-    mime = "image/svg+xml" if path.suffix == ".svg" else "image/png"
+    mime = {".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}.get(path.suffix.lower(), "image/png")
     return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
 
 
@@ -52,6 +61,30 @@ def icon(name):
 
 
 AVATAR = data_uri(ROOT / "brand" / "avatar.png")
+
+
+def find_photo(spec):
+    slug = spec["slug"]
+    path = next((PHOTOS / f"{slug}.{ext}" for ext in ("jpg", "jpeg", "png", "webp") if (PHOTOS / f"{slug}.{ext}").exists()), None)
+    if not path:
+        return None
+    from PIL import Image, ImageOps
+    try:
+        im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    except Exception as e:  # 못 여는 파일이면 사진 없이 만든다
+        print(f"사진을 열 수 없어서 빼고 그려요: {path.name} ({e})")
+        return None
+    im.thumbnail((1600, 1600))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=90)
+    uri = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+    credit = ""
+    txt = PHOTOS / f"{slug}.txt"
+    if txt.exists():
+        credit = (txt.read_text(encoding="utf-8").strip().splitlines() or [""])[0].strip()
+    credit = credit or spec.get("photo_credit") or "사진: " + re.sub(r"^출처\s*:\s*", "", spec["sources"])
+    return uri, credit
 
 
 def text(s):
@@ -129,10 +162,18 @@ COVER_SIZES = [(6, 116), (8, 104), (10, 92), (99, 80)]
 def s_cover(sl, page, total):
     tag = f'<div class="tag">{text(sl["tag"])}</div>' if sl.get("tag") else '<div style="height:70px"></div>'
     size = title_size(sl["title"], COVER_SIZES)
+    if PHOTO:
+        uri, credit = PHOTO
+        visual = f"""<div class="photo">
+    <img class="pbg" src="{uri}"><img class="pfg" src="{uri}">
+    <div class="credit">{html.escape(credit)}</div>
+  </div>"""
+    else:
+        visual = art_block(sl.get("art", {}), "cover")
     return frame(MANGO, header(page, total, on_mango=True) + f"""
   {tag}
   <h1 style="margin:34px 0 0;font-size:{size}px;line-height:1.12">{text(sl["title"])}</h1>
-  {art_block(sl.get("art", {}), "cover")}
+  {visual}
   <div class="swipe">넘겨서 보기 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>""")
 
 
@@ -220,6 +261,10 @@ h1{{font-weight:900;letter-spacing:-0.04em}}
 .bul span{{width:16px;height:16px;border-radius:50%;background:{INK};flex:none}}
 .follow{{margin-top:60px;display:flex;align-items:center;gap:18px;background:{INK};color:#fff;border-radius:999px;padding:26px 50px;font-size:40px;font-weight:800}}
 .follow img{{width:60px;height:60px}}
+.photo{{flex:1;position:relative;margin:44px 0 74px;border:5px solid {INK};border-radius:36px;overflow:hidden;background:#fff;box-shadow:10px 10px 0 {INK}}}
+.pbg{{position:absolute;left:-40px;top:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(0.85)}}
+.pfg{{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}}
+.credit{{position:absolute;right:18px;bottom:16px;max-width:82%;background:rgba(23,23,28,0.75);color:#fff;font-size:22px;font-weight:700;border-radius:999px;padding:8px 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 """
 
 
@@ -231,8 +276,10 @@ def font_links():
 
 
 def main():
+    global PHOTO
     spec_path = pathlib.Path(sys.argv[1])
     sheet = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
+    out_arg = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
 
     slides = [s for s in spec["slides"] if s.get("type") != "closing"]
@@ -247,10 +294,11 @@ def main():
     if len(threads) > 500:
         raise SystemExit(f"threads 글이 500자를 넘어요 ({len(threads)}자)")
 
+    PHOTO = find_photo(spec)
     total = len(slides) + 1
     pages = [KINDS[s["type"]](s, i + 1, total) for i, s in enumerate(slides)] + [s_closing(spec["sources"])]
 
-    out = REPO / "posts" / spec["slug"]
+    out = pathlib.Path(out_arg) if out_arg else REPO / "posts" / spec["slug"]
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("*.jpg"):
         old.unlink()
@@ -289,7 +337,7 @@ def main():
             r, c = divmod(i, cols)
             board.paste(im, (c * 370, r * 460))
         board.save(sheet)
-    print(f"완료: {out} ({len(pages)}장)")
+    print(f"완료: {out} ({len(pages)}장, 표지 사진 {'있음' if PHOTO else '없음'})")
 
 
 if __name__ == "__main__":
