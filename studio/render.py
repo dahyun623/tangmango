@@ -202,7 +202,7 @@ h1{{font-weight:900;letter-spacing:-0.04em}}
 .hl{{background:linear-gradient(transparent 58%, {MANGO} 58%, {MANGO} 92%, transparent 92%)}}
 .head{{display:flex;justify-content:space-between;align-items:center}}
 .brand{{display:flex;align-items:center;gap:16px;font-size:32px;font-weight:900}}
-.brand img{{width:72px;height:72px;border-radius:50%;display:block}}
+.brand img{{width:72px;height:72px;border-radius:50%;display:block;box-shadow:0 0 0 2px rgba(23,23,28,0.10)}}
 .pill{{font-size:28px;font-weight:800;border-radius:999px;padding:10px 24px}}
 .tag{{margin-top:70px;align-self:flex-start;background:{INK};color:#fff;font-size:32px;font-weight:800;border-radius:14px;padding:14px 26px}}
 .swipe{{position:absolute;left:80px;bottom:76px;display:flex;align-items:center;gap:12px;font-size:30px;font-weight:800}}
