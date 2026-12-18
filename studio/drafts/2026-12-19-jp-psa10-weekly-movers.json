@@ -8,22 +8,77 @@
   "caption": "이번 주 일본판 PSA 10 카드 중 값이 크게 움직인 카드를 정리했어요. 같은 카드, 같은 등급의 실거래 중앙값을 지난주와 비교한 거예요.\n\n오른 카드: 레쿠쟈VMAX(s8b 284), 뮤(s8a 2), 난천의 패기(s9 114)가 각각 25~50% 올랐어요. 레쿠쟈VMAX는 최근 3일 동안 24건이 팔려서 평소의 3.5배 속도로 거래됐어요.\n\n내린 카드: 잉어킹(m6a 165), 뮤ex(m6a 129), 뮤츠GX(sm8b 219)가 각각 25~50% 내렸어요.\n\n일주일 동안 실거래가 5건 이상인 카드만 넣었어요. 오르고 내린 사실만 정리한 글이고, 사라거나 팔라는 뜻은 아니에요.\n\n시세: POKEKA (pokeka.xyz) 기준, 12월 15일 거래까지\n\n#포켓몬카드 #포켓몬카드시세 #PSA10 #일판포켓몬카드 #카드수집 #레쿠쟈 #포켓몬",
   "threads": "이번 주 일본판 PSA 10 시세 정리했어요.\n\n오른 카드: 레쿠쟈VMAX(s8b 284), 뮤(s8a 2), 난천의 패기(s9 114) 각각 25~50%↑. 레쿠쟈VMAX는 3일 동안 24건, 평소 3.5배 속도로 팔렸어요.\n\n내린 카드: 잉어킹(m6a 165), 뮤ex(m6a 129), 뮤츠GX(sm8b 219) 각각 25~50%↓.\n\n같은 카드·같은 등급 실거래 중앙값 비교예요. 시세: POKEKA, 12월 15일 거래까지.",
   "slides": [
-    {"type": "cover", "tag": "일본판 PSA 10 · 이번 주 시세", "title": "이번 주\n오른 카드\n내린 카드", "art": {"main": "chart_up", "side": "slab", "accent": "sparkles"}},
-    {"type": "list", "title": "[[오른]] 카드\n3장", "rows": [
-      {"icon": "chart_up", "title": "레쿠쟈VMAX", "desc": "s8b 284 · PSA 10 · 25~50% 상승"},
-      {"icon": "chart_up", "title": "뮤", "desc": "s8a 2 · PSA 10 · 25~50% 상승"},
-      {"icon": "chart_up", "title": "난천의 패기", "desc": "s9 114 · PSA 10 · 25~50% 상승"}
-    ]},
-    {"type": "number", "title": "레쿠쟈VMAX는\n[[거래]]도 몰렸어요", "label": "최근 3일 동안 팔린 수", "number": "24건", "icon": "fire"},
-    {"type": "list", "title": "[[내린]] 카드\n3장", "rows": [
-      {"icon": "chart_down", "title": "잉어킹", "desc": "m6a 165 · PSA 10 · 25~50% 하락"},
-      {"icon": "chart_down", "title": "뮤ex", "desc": "m6a 129 · PSA 10 · 25~50% 하락"},
-      {"icon": "chart_down", "title": "뮤츠GX", "desc": "sm8b 219 · PSA 10 · 25~50% 하락"}
-    ]},
-    {"type": "bullets", "title": "이렇게\n[[비교]]했어요", "art": {"main": "search", "badge": "check"}, "bullets": [
-      "같은 카드·같은 등급 실거래가를 지난주와 비교",
-      "레쿠쟈VMAX 거래 속도는 평소의 3.5배",
-      "사라·팔라는 뜻이 아니에요"
-    ]}
+    {
+      "type": "cover",
+      "tag": "일본판 PSA 10 · 이번 주 시세",
+      "title": "이번 주\n오른 카드\n내린 카드",
+      "art": {
+        "main": "chart_up",
+        "side": "slab",
+        "accent": "sparkles"
+      }
+    },
+    {
+      "type": "list",
+      "title": "[[오른]] 카드\n3장",
+      "rows": [
+        {
+          "icon": "chart_up",
+          "title": "레쿠쟈VMAX",
+          "desc": "s8b 284 · PSA 10 · 25~50% 상승"
+        },
+        {
+          "icon": "chart_up",
+          "title": "뮤",
+          "desc": "s8a 2 · PSA 10 · 25~50% 상승"
+        },
+        {
+          "icon": "chart_up",
+          "title": "난천의 패기",
+          "desc": "s9 114 · PSA 10 · 25~50% 상승"
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "title": "레쿠쟈VMAX는\n[[거래]]도 몰렸어요",
+      "label": "최근 3일 동안 팔린 수",
+      "number": "24건",
+      "icon": "fire"
+    },
+    {
+      "type": "list",
+      "title": "[[내린]] 카드\n3장",
+      "rows": [
+        {
+          "icon": "chart_down",
+          "title": "잉어킹",
+          "desc": "m6a 165 · PSA 10 · 25~50% 하락"
+        },
+        {
+          "icon": "chart_down",
+          "title": "뮤ex",
+          "desc": "m6a 129 · PSA 10 · 25~50% 하락"
+        },
+        {
+          "icon": "chart_down",
+          "title": "뮤츠GX",
+          "desc": "sm8b 219 · PSA 10 · 25~50% 하락"
+        }
+      ]
+    },
+    {
+      "type": "bullets",
+      "title": "이렇게\n[[비교]]했어요",
+      "art": {
+        "main": "search",
+        "badge": "check"
+      },
+      "bullets": [
+        "같은 카드·같은 등급 실거래가를 지난주와 비교",
+        "레쿠쟈VMAX 거래 속도는 평소의 3.5배",
+        "사라·팔라는 뜻이 아니에요"
+      ]
+    }
   ]
 }
