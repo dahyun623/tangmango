@@ -1,0 +1,293 @@
+"""Render a card-news post from a JSON spec into posts/<slug>/ (01.jpg ..., caption.txt, threads.txt).
+
+Usage:  python3 studio/render.py studio/drafts/<slug>.json [--sheet /tmp/sheet.png]
+
+Spec (see studio/HOW_TO_POST.md for the full guide):
+{
+  "slug": "2026-12-20-short-english-words",
+  "sources": "출처: 포켓몬코리아, ○○뉴스 (12월 19일)",
+  "caption": "인스타 캡션 ...",
+  "threads": "스레드 글 (500자 이내) ...",
+  "slides": [
+    {"type": "cover",   "tag": "12월 20일 발매", "title": "첫 줄\\n둘째 줄\\n셋째 줄", "art": {"main": "phone", "side": "slab", "accent": "sparkles"}},
+    {"type": "hero",    "title": "팩을 열면\\n[[진짜 카드]]가 나와요", "art": {"main": "package", "side": "slab", "accent": "sparkles"}, "caption": "한두 줄 설명"},
+    {"type": "list",    "title": "...", "rows": [{"icon": "locked", "title": "...", "desc": "..."}]},
+    {"type": "number",  "title": "...", "label": "보통 추정 시세의", "number": "94%", "icon": "money_wings", "warning": "주의 문구(선택)"},
+    {"type": "bullets", "title": "...", "art": {"main": "globe", "badge": "prohibited"}, "bullets": ["...", "..."]}
+  ]
+}
+A closing slide (logo, follow, sources) is added automatically at the end.
+"""
+import base64
+import html
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent
+REPO = ROOT.parent
+ICONS = ROOT / "icons"
+
+MANGO = "#FFB300"
+SOFT = "#FFE6A6"
+INK = "#17171C"
+SUB = "#4A4A55"
+
+
+# ---------------------------------------------------------------- helpers
+
+def data_uri(path):
+    mime = "image/svg+xml" if path.suffix == ".svg" else "image/png"
+    return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
+
+
+def icon(name):
+    path = ICONS / f"{name}.svg"
+    if not path.exists():
+        names = ", ".join(sorted(p.stem for p in ICONS.glob("*.svg")))
+        raise SystemExit(f"아이콘 '{name}' 이 없어요. 쓸 수 있는 아이콘: {names}")
+    return data_uri(path)
+
+
+AVATAR = data_uri(ROOT / "brand" / "avatar.png")
+
+
+def text(s):
+    """Escape, then turn [[...]] into highlight spans and \\n into line breaks."""
+    s = html.escape(s.strip())
+    s = re.sub(r"\[\[(.+?)\]\]", r'<span class="hl">\1</span>', s)
+    return s.replace("\n", "<br>")
+
+
+def longest_line(s):
+    return max(len(re.sub(r"\[\[|\]\]", "", line)) for line in s.strip().split("\n"))
+
+
+def title_size(s, sizes):
+    n = longest_line(s)
+    for limit, size in sizes:
+        if n <= limit:
+            return size
+    return sizes[-1][1]
+
+
+def header(page, total, on_mango=False):
+    pill_bg = "#FFFFFF" if on_mango else MANGO
+    return f"""
+  <div class="head">
+    <div class="brand"><img src="{AVATAR}" alt="탕망고 로고"><span>탕망고</span></div>
+    <div class="pill" style="background:{pill_bg}">{page} / {total}</div>
+  </div>"""
+
+
+def art_block(art, layout):
+    """Illustration: a soft circle, a main icon, an optional side item, accent and badge."""
+    main, side = art.get("main"), art.get("side")
+    accent, badge = art.get("accent"), art.get("badge")
+    parts = []
+    if layout == "cover":
+        parts.append('<div style="position:absolute;left:470px;top:760px;width:560px;height:560px;border-radius:50%;background:rgba(255,255,255,0.45)"></div>')
+        if main:
+            parts.append(f'<img src="{icon(main)}" style="position:absolute;left:470px;top:820px;width:500px;height:500px;transform:rotate(-10deg)">')
+        if side:
+            w, h = (230, 345) if side == "slab" else (280, 280)
+            parts.append(f'<img src="{icon(side)}" style="position:absolute;left:720px;top:790px;width:{w}px;height:{h}px;transform:rotate(12deg);filter:drop-shadow(0 18px 24px rgba(23,23,28,0.3))">')
+        if accent:
+            parts.append(f'<img src="{icon(accent)}" style="position:absolute;left:910px;top:730px;width:130px;height:130px">')
+        return "\n  ".join(parts)
+
+    # hero / bullets: drawn inside a flex:1 box
+    parts.append('<div style="flex:1;position:relative">')
+    parts.append(f'<div style="position:absolute;left:170px;top:40px;width:580px;height:580px;border-radius:50%;background:{SOFT}"></div>')
+    if side:
+        if main:
+            parts.append(f'<img src="{icon(main)}" style="position:absolute;left:150px;top:230px;width:400px;height:400px">')
+        w, h = (280, 420) if side == "slab" else (320, 320)
+        parts.append(f'<img src="{icon(side)}" style="position:absolute;left:470px;top:80px;width:{w}px;height:{h}px;transform:rotate(9deg);filter:drop-shadow(0 18px 24px rgba(23,23,28,0.25))">')
+    elif main:
+        parts.append(f'<img src="{icon(main)}" style="position:absolute;left:220px;top:90px;width:480px;height:480px">')
+    if accent:
+        parts.append(f'<img src="{icon(accent)}" style="position:absolute;left:380px;top:100px;width:120px;height:120px">')
+    if badge:
+        parts.append(f'<img src="{icon(badge)}" style="position:absolute;left:560px;top:380px;width:200px;height:200px;filter:drop-shadow(0 10px 14px rgba(23,23,28,0.25))">')
+    parts.append("</div>")
+    return "\n  ".join(parts)
+
+
+def frame(bg, inner):
+    return f'<div class="slide" style="background:{bg}">{inner}\n</div>'
+
+
+BODY_SIZES = [(9, 100), (11, 88), (13, 76), (99, 66)]
+COVER_SIZES = [(6, 116), (8, 104), (10, 92), (99, 80)]
+
+
+# ---------------------------------------------------------------- slide types
+
+def s_cover(sl, page, total):
+    tag = f'<div class="tag">{text(sl["tag"])}</div>' if sl.get("tag") else '<div style="height:70px"></div>'
+    size = title_size(sl["title"], COVER_SIZES)
+    return frame(MANGO, header(page, total, on_mango=True) + f"""
+  {tag}
+  <h1 style="margin:34px 0 0;font-size:{size}px;line-height:1.12">{text(sl["title"])}</h1>
+  {art_block(sl.get("art", {}), "cover")}
+  <div class="swipe">넘겨서 보기 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>""")
+
+
+def body_title(sl):
+    size = title_size(sl["title"], BODY_SIZES)
+    return f'<h1 style="margin:70px 0 0;font-size:{size}px;line-height:1.16">{text(sl["title"])}</h1>'
+
+
+def s_hero(sl, page, total):
+    cap = f'<div class="cap">{text(sl["caption"])}</div>' if sl.get("caption") else ""
+    return frame("#FFFFFF", header(page, total) + body_title(sl) + art_block(sl.get("art", {}), "hero") + cap)
+
+
+def s_list(sl, page, total):
+    rows = "".join(
+        f"""
+    <div class="row">
+      <div class="ricon"><img src="{icon(r['icon'])}"></div>
+      <div><div class="rtitle">{text(r['title'])}</div><div class="rdesc">{text(r.get('desc', ''))}</div></div>
+    </div>"""
+        for r in sl["rows"]
+    )
+    return frame("#FFFFFF", header(page, total) + body_title(sl) + f'<div class="rows">{rows}</div>')
+
+
+def s_number(sl, page, total):
+    num = sl["number"]
+    nsize = 300 if len(num) <= 4 else (230 if len(num) <= 6 else 170)
+    ic = f'<img src="{icon(sl["icon"])}" style="width:300px;height:300px;transform:rotate(-8deg)">' if sl.get("icon") else ""
+    label = f'<div style="font-size:44px;font-weight:800;color:{SUB};margin-bottom:30px">{text(sl["label"])}</div>' if sl.get("label") else ""
+    warn = ""
+    if sl.get("warning"):
+        warn = f"""<div class="warn"><img src="{icon('warning')}"><div>{text(sl["warning"])}</div></div>"""
+    return frame("#FFFFFF", header(page, total) + body_title(sl) + f"""
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    {label}
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="hl" style="font-size:{nsize}px;font-weight:900;letter-spacing:-0.06em;line-height:1">{html.escape(num)}</div>
+      {ic}
+    </div>
+  </div>
+  {warn}""")
+
+
+def s_bullets(sl, page, total):
+    items = "".join(f'<div class="bul"><span></span>{text(b)}</div>' for b in sl["bullets"])
+    return frame("#FFFFFF", header(page, total) + body_title(sl) + art_block(sl.get("art", {}), "bullets") + f'<div class="buls">{items}</div>')
+
+
+def s_closing(sources):
+    return frame(MANGO, f"""
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <img src="{AVATAR}" alt="탕망고 로고" style="width:300px;height:300px;border-radius:50%;box-shadow:0 16px 30px rgba(23,23,28,0.25)">
+    <div style="margin-top:44px;font-size:96px;font-weight:900;letter-spacing:-0.04em">탕망고</div>
+    <div style="margin-top:26px;font-size:48px;font-weight:800;line-height:1.4">포켓몬 카드 소식,<br>매일 정리해요</div>
+    <div class="follow"><img src="{icon('bell')}">팔로우하고 받아보기</div>
+  </div>
+  <div style="text-align:center;font-size:24px;font-weight:700;color:#5A4300">{html.escape(sources)}</div>""")
+
+
+KINDS = {"cover": s_cover, "hero": s_hero, "list": s_list, "number": s_number, "bullets": s_bullets}
+
+CSS = f"""
+body{{margin:0}}
+.slide{{width:1080px;height:1350px;box-sizing:border-box;position:relative;overflow:hidden;font-family:'Gothic A1',sans-serif;color:{INK};word-break:keep-all;padding:64px 80px 70px;display:flex;flex-direction:column}}
+h1{{font-weight:900;letter-spacing:-0.04em}}
+.hl{{background:linear-gradient(transparent 58%, {MANGO} 58%, {MANGO} 92%, transparent 92%)}}
+.head{{display:flex;justify-content:space-between;align-items:center}}
+.brand{{display:flex;align-items:center;gap:16px;font-size:32px;font-weight:900}}
+.brand img{{width:72px;height:72px;border-radius:50%;display:block}}
+.pill{{font-size:28px;font-weight:800;border-radius:999px;padding:10px 24px}}
+.tag{{margin-top:70px;align-self:flex-start;background:{INK};color:#fff;font-size:32px;font-weight:800;border-radius:14px;padding:14px 26px}}
+.swipe{{position:absolute;left:80px;bottom:76px;display:flex;align-items:center;gap:12px;font-size:30px;font-weight:800}}
+.cap{{font-size:42px;font-weight:700;line-height:1.4;color:{SUB}}}
+.rows{{flex:1;display:flex;flex-direction:column;justify-content:center;gap:34px;padding-right:8px}}
+.row{{display:flex;align-items:center;gap:36px;background:#fff;border:3px solid {INK};border-radius:32px;padding:30px 36px;box-shadow:8px 8px 0 {INK}}}
+.ricon{{width:150px;height:150px;flex:none;border-radius:28px;background:{SOFT};display:flex;align-items:center;justify-content:center}}
+.ricon img{{width:110px;height:110px}}
+.rtitle{{font-size:52px;font-weight:900;letter-spacing:-0.03em}}
+.rdesc{{margin-top:10px;font-size:34px;font-weight:700;color:{SUB}}}
+.warn{{display:flex;align-items:center;gap:24px;background:#FFF1EC;border:3px solid #FF5A36;border-radius:28px;padding:30px 34px;font-size:40px;font-weight:800;line-height:1.35;color:#B32B0F}}
+.warn img{{width:80px;height:80px;flex:none}}
+.buls{{display:flex;flex-direction:column;gap:18px;font-size:42px;font-weight:700;color:{SUB}}}
+.bul{{display:flex;gap:18px;align-items:center}}
+.bul span{{width:16px;height:16px;border-radius:50%;background:{INK};flex:none}}
+.follow{{margin-top:60px;display:flex;align-items:center;gap:18px;background:{INK};color:#fff;border-radius:999px;padding:26px 50px;font-size:40px;font-weight:800}}
+.follow img{{width:60px;height:60px}}
+"""
+
+
+def font_links():
+    fs = ROOT / "node_modules" / "@fontsource" / "gothic-a1"
+    if not fs.exists():
+        subprocess.run(["npm", "install", "--silent", "--prefix", str(ROOT), "@fontsource/gothic-a1"], check=True)
+    return "".join(f'<link rel="stylesheet" href="{css.as_uri()}">' for css in sorted(fs.glob("[0-9]*.css")))
+
+
+def main():
+    spec_path = pathlib.Path(sys.argv[1])
+    sheet = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+
+    slides = [s for s in spec["slides"] if s.get("type") != "closing"]
+    if not 2 <= len(slides) <= 8:
+        raise SystemExit("본문 슬라이드는 2~8장이어야 해요 (마무리 장은 자동으로 붙어요)")
+    if slides[0]["type"] != "cover":
+        raise SystemExit("첫 장은 cover 여야 해요")
+    threads = spec.get("threads") or spec["caption"]
+    if len(threads) > 500:
+        raise SystemExit(f"threads 글이 500자를 넘어요 ({len(threads)}자)")
+
+    total = len(slides) + 1
+    pages = [KINDS[s["type"]](s, i + 1, total) for i, s in enumerate(slides)] + [s_closing(spec["sources"])]
+
+    out = REPO / "posts" / spec["slug"]
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.jpg"):
+        old.unlink()
+    (out / "caption.txt").write_text(spec["caption"].strip() + "\n", encoding="utf-8")
+    (out / "threads.txt").write_text(threads.strip() + "\n", encoding="utf-8")
+    (out / "post.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    from playwright.sync_api import sync_playwright
+    from PIL import Image
+
+    links = font_links()
+    tmp = pathlib.Path("/tmp/tangmango_render")
+    tmp.mkdir(exist_ok=True)
+    shots = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        page = browser.new_page(viewport={"width": 1080, "height": 1350})
+        for i, body in enumerate(pages, 1):
+            doc = tmp / f"s{i}.html"
+            doc.write_text(f'<!doctype html><html><head><meta charset="utf-8">{links}<style>{CSS}</style></head><body>{body}</body></html>', encoding="utf-8")
+            page.goto(doc.as_uri())
+            page.evaluate("document.fonts.ready")
+            page.wait_for_timeout(500)
+            png = tmp / f"s{i}.png"
+            page.screenshot(path=str(png), clip={"x": 0, "y": 0, "width": 1080, "height": 1350})
+            Image.open(png).convert("RGB").save(out / f"{i:02d}.jpg", quality=92)
+            shots.append(png)
+        browser.close()
+
+    if sheet:
+        ims = [Image.open(s).resize((360, 450)) for s in shots]
+        cols = 3
+        rows = (len(ims) + cols - 1) // cols
+        board = Image.new("RGB", (cols * 370, rows * 460), "white")
+        for i, im in enumerate(ims):
+            r, c = divmod(i, cols)
+            board.paste(im, (c * 370, r * 460))
+        board.save(sheet)
+    print(f"완료: {out} ({len(pages)}장)")
+
+
+if __name__ == "__main__":
+    main()
