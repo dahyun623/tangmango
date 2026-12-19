@@ -166,7 +166,7 @@ def s_cover(sl, page, total):
     if PHOTO:
         uri, credit = PHOTO
         visual = f"""<div class="photo">
-    <img class="pbg" src="{uri}"><img class="pfg" src="{uri}">
+    <img class="pfg" src="{uri}">
     <div class="credit">{html.escape(credit)}</div>
   </div>"""
     else:
@@ -263,7 +263,6 @@ h1{{font-weight:900;letter-spacing:-0.04em}}
 .follow{{margin-top:60px;display:flex;align-items:center;gap:18px;background:{INK};color:#fff;border-radius:999px;padding:26px 50px;font-size:40px;font-weight:800}}
 .follow img{{width:60px;height:60px}}
 .photo{{flex:1;position:relative;margin:44px 0 74px;border:5px solid {INK};border-radius:36px;overflow:hidden;background:#fff;box-shadow:10px 10px 0 {INK}}}
-.pbg{{position:absolute;left:-40px;top:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(0.85)}}
 .pfg{{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}}
 .credit{{position:absolute;right:18px;bottom:16px;max-width:82%;background:rgba(23,23,28,0.75);color:#fff;font-size:22px;font-weight:700;border-radius:999px;padding:8px 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 """
