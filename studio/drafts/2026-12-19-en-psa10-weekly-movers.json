@@ -1,0 +1,24 @@
+{
+  "slug": "2026-12-19-en-psa10-weekly-movers",
+  "rank": 3,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준, 12월 15일 거래까지",
+  "links": [
+    "https://pokeka.xyz/en/en/card/1fjtu8qv89e1d",
+    "https://pokeka.xyz/en/en/card/3vzxxi671c349"
+  ],
+  "caption": "메가리자몽X도 쉬어 가는 주\n시세: POKEKA (pokeka.xyz) 기준, 12월 15일 거래까지\n#포켓몬카드 #포켓몬카드시세 #PSA10 #영문판포켓몬카드 #카드수집 #메가리자몽 #포켓몬",
+  "threads": "메가리자몽X도 쉬어 가는 주\n시세: POKEKA (pokeka.xyz) 기준, 12월 15일 거래까지",
+  "slides": [
+    {"type": "cover", "tag": "영문판 PSA 10 · 이번 주 시세", "title": "영문판 카드\n이번 주\n[[내린 카드]]", "art": {"main": "chart_down", "side": "slab", "accent": "sparkles"}},
+    {"type": "list", "title": "[[내린]] 카드\n3장", "rows": [
+      {"icon": "chart_down", "title": "메가리자몽X ex", "desc": "me02 130 · PSA 10 · 25~50% 하락"},
+      {"icon": "chart_down", "title": "팬텀", "desc": "me03 050 · PSA 10 · 25~50% 하락"},
+      {"icon": "chart_down", "title": "메가망나뇽 ex", "desc": "me02.5 295 · PSA 10 · 25~50% 하락"}
+    ]},
+    {"type": "list", "title": "조금 [[오른]] 카드\n3장", "rows": [
+      {"icon": "chart_up", "title": "피카츄 VMAX", "desc": "cel25 7 · PSA 10 · 0~25% 상승"},
+      {"icon": "chart_up", "title": "메타그로스", "desc": "sv05 178 · PSA 10 · 0~25% 상승"},
+      {"icon": "chart_up", "title": "자시안 V", "desc": "swsh12.5 GG48 · PSA 10 · 0~25% 상승"}
+    ]}
+  ]
+}
