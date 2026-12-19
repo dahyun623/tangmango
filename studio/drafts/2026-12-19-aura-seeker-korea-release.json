@@ -1,0 +1,53 @@
+{
+  "slug": "2026-12-19-aura-seeker-korea-release",
+  "rank": 1,
+  "sources": "출처: 포켓몬 카드 게임 공식 홈페이지 (12월 4일 공지)",
+  "links": [
+    "https://pokemoncard.co.kr/card/1004"
+  ],
+  "caption": "메가루카리오 Z ex 한국판 드디어 온다\n출처: 포켓몬 카드 게임 공식 홈페이지 (12월 4일 공지)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #파동시커 #메가루카리오 #포켓몬카드신상",
+  "threads": "메가루카리오 Z ex 한국판 드디어 온다\n출처: 포켓몬 카드 게임 공식 홈페이지 (12월 4일 공지)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "한국판 신상 확장팩",
+      "title": "MEGA 확장팩\n[[파동시커]]\n12월 23일 발매",
+      "art": {
+        "main": "package",
+        "side": "slab",
+        "accent": "sparkles"
+      }
+    },
+    {
+      "type": "list",
+      "title": "언제, 얼마에\n[[살 수]] 있나요",
+      "rows": [
+        {
+          "icon": "store",
+          "title": "카드샵 선행 발매",
+          "desc": "12월 18일(금)부터, 매장마다 달라요"
+        },
+        {
+          "icon": "calendar",
+          "title": "정식 발매",
+          "desc": "12월 23일(수)"
+        },
+        {
+          "icon": "cart",
+          "title": "1팩 1,500원",
+          "desc": "1상자(30팩) 45,000원 · 1팩 카드 5장"
+        }
+      ]
+    },
+    {
+      "type": "hero",
+      "title": "주인공은\n[[메가루카리오 Z ex]]",
+      "art": {
+        "main": "star",
+        "side": "slab",
+        "accent": "sparkles"
+      },
+      "caption": "메가한카리아스 Z ex·메가앱솔 Z ex도\n함께 들어 있어요\n일본판은 11월 27일에 먼저 나왔어요"
+    }
+  ]
+}
