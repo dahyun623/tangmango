@@ -1,0 +1,66 @@
+{
+  "slug": "2026-12-19-road-to-player",
+  "rank": 2,
+  "sources": "출처: 포켓몬코리아 발표 (지디넷코리아·인벤, 12월 15일 보도)",
+  "links": [
+    "https://zdnet.co.kr/view/?no=20261215155958",
+    "https://pokemonkorea.co.kr/road_to_player"
+  ],
+  "caption": "입문만 해도 이브이 프로모 ㄷㄷ\n출처: 포켓몬코리아 발표 (지디넷코리아·인벤, 12월 15일 보도)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #로드투플레이어 #포켓몬스쿨 #포켓몬카드샵",
+  "threads": "입문만 해도 이브이 프로모 ㄷㄷ\n출처: 포켓몬코리아 발표 (지디넷코리아·인벤, 12월 15일 보도)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "포켓몬코리아 · 무료 스탬프 랠리",
+      "title": "배우기만 해도\n[[프로모]] 받는\n로드 투 플레이어",
+      "art": {
+        "main": "ticket",
+        "side": "slab",
+        "accent": "sparkles"
+      }
+    },
+    {
+      "type": "list",
+      "title": "[[9단계]]로\n이렇게 가요",
+      "rows": [
+        {
+          "icon": "house",
+          "title": "1~3단계 포켓몬스쿨",
+          "desc": "입문 교실에서 기본 규칙 배우기"
+        },
+        {
+          "icon": "trophy",
+          "title": "4~9단계 카드샵",
+          "desc": "유저 등록, 미니리그·카드샵 대회"
+        },
+        {
+          "icon": "check",
+          "title": "포켓몬스쿨 이미 수료했다면",
+          "desc": "2026년 수료자는 1~3단계 인정"
+        }
+      ]
+    },
+    {
+      "type": "hero",
+      "title": "단계를 깰 때마다\n[[보상]]이 있어요",
+      "art": {
+        "main": "gift",
+        "side": "slab",
+        "accent": "sparkles"
+      },
+      "caption": "이브이 프로모 카드, 틴 케이스, 덱 케이스\n캔뱃지, 아크릴 키링"
+    },
+    {
+      "type": "bullets",
+      "title": "9단계 다 깨면\n[[스페셜 구매권]]",
+      "art": {
+        "main": "ticket",
+        "badge": "star"
+      },
+      "bullets": [
+        "처음 등록한 카드샵에서 써요",
+        "신제품 확정 구매나 발매일 먼저 입장"
+      ]
+    }
+  ]
+}
