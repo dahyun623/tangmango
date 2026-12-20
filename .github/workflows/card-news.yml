@@ -64,6 +64,7 @@ jobs:
     outputs:
       slug: ${{ steps.find.outputs.slug }}
       sha: ${{ steps.save.outputs.sha }}
+      rank: ${{ steps.meta.outputs.rank }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,6 +77,13 @@ jobs:
           SLUG: ${{ needs.pick.outputs.slug }}
         run: |
           if [ -f "studio/drafts/$SLUG.json" ]; then echo "slug=$SLUG" >> "$GITHUB_OUTPUT"; fi
+
+      - id: meta
+        name: 순위 확인
+        if: steps.find.outputs.slug != ''
+        env:
+          SLUG: ${{ steps.find.outputs.slug }}
+        run: python3 -c "import json,os; d=json.load(open('studio/drafts/'+os.environ['SLUG']+'.json')); print('rank=' + str(d.get('rank', '')))" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v5
         if: steps.find.outputs.slug != ''
@@ -146,3 +154,27 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
         run: python3 publisher/publish.py "posts/$POST"
+
+  auto-wait:
+    # 1위는 저녁 6시(한국 시간)까지 기다렸다가, 그때도 승인 대기면 「1위 자동 게시」가 올린다
+    needs: render
+    if: needs.render.outputs.rank == '1' && !startsWith(needs.render.outputs.slug, 'test-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    permissions:
+      actions: write
+    steps:
+      - name: 저녁 6시까지 기다린 뒤 자동 게시 요청
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SLUG: ${{ needs.render.outputs.slug }}
+        run: |
+          NOW=$(date +%s)
+          TARGET=$(TZ=Asia/Seoul date -d "today 18:00" +%s)
+          WAIT=$(( TARGET - NOW ))
+          [ "$WAIT" -le 0 ] && WAIT=$(( 120 * 60 ))   # 6시가 지났으면 2시간 뒤
+          [ "$WAIT" -gt $(( 352 * 60 )) ] && WAIT=$(( 352 * 60 ))
+          echo "$(( WAIT / 60 ))분 기다림"
+          sleep "$WAIT"
+          gh workflow run auto-top.yml --repo "$REPO" --ref main -f slug="$SLUG"

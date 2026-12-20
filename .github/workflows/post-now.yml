@@ -1,0 +1,29 @@
+name: 1위 지금 게시 (일회용)
+
+# 12월 20일 1위가 GitHub 예약 시간 지연으로 안 올라가서 지금 올린다. 끝나면 이 파일은 지운다.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/post-now.yml"]
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 1위 게시
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: 2026-12-20-psa-gold-mega-korean-ok
+          DRY_RUN: "false"
+          REPO: ${{ github.repository }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+        run: bash publisher/auto_top.sh

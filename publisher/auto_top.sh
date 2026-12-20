@@ -38,8 +38,9 @@ print(r["databaseId"], r["status"], r["conclusion"] or "-") if r else print("- -
 ' "$SLUG"
 )
 echo "1위: $SLUG / 실행 $RUN_ID / 상태 $STATUS $CONCLUSION"
-if [ "$STATUS" != "waiting" ]; then
-  echo "이미 승인·거절됐거나 진행 중이라 그대로 둠"
+PENDING=$(gh api "repos/$REPO/actions/runs/$RUN_ID/pending_deployments" --jq 'length' 2>/dev/null || echo 0)
+if [ "$PENDING" = "0" ]; then
+  echo "승인 대기가 아니라(이미 승인·거절됨) 그대로 둠"
   exit 0
 fi
 
