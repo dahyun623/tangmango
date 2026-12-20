@@ -1,0 +1,36 @@
+{
+  "slug": "2026-12-20-charizard-ex-sv3-volume",
+  "rank": 2,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준, 12월 16일 거래까지",
+  "links": [
+    "https://pokeka.xyz/jp/en/card/3bsl06x59bc2b",
+    "https://pokeka.xyz/jp/en/card/36ar1bckxw6ar"
+  ],
+  "caption": "역시 리자몽 거래량 ㄷㄷ\n시세: POKEKA (pokeka.xyz) 기준, 12월 16일 거래까지\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #리자몽 #리피아 #자시안",
+  "threads": "역시 리자몽 거래량 ㄷㄷ\n시세: POKEKA (pokeka.xyz) 기준, 12월 16일 거래까지",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "일본판 PSA 10 · 거래 몰린 카드",
+      "title": "리자몽ex\n3일 새 [[43번]]\n팔렸어요",
+      "art": {"main": "fire", "side": "slab", "accent": "sparkles"}
+    },
+    {
+      "type": "list",
+      "title": "리자몽ex\n[[이번 주]] 성적표",
+      "rows": [
+        {"icon": "fire", "title": "3일 동안 43건", "desc": "sv3 134 · 평소 판매 속도의 3.3배"},
+        {"icon": "chart_down", "title": "값은 0~25% 하락", "desc": "한 달 전과 비교 · PSA 10"}
+      ]
+    },
+    {
+      "type": "list",
+      "title": "이번 주\n[[크게 움직인]] 카드",
+      "rows": [
+        {"icon": "chart_up", "title": "리피아 · 일본판", "desc": "sv8a 002 · PSA 10 · 25~50% 상승"},
+        {"icon": "chart_up", "title": "자시안 · 영문판", "desc": "swsh4 82 · PSA 10 · 25~50% 상승"},
+        {"icon": "chart_down", "title": "팬텀 · 일본판", "desc": "m6a 150 · PSA 10 · 25~50% 하락"}
+      ]
+    }
+  ]
+}
