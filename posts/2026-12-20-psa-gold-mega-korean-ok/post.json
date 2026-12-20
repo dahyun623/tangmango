@@ -1,0 +1,65 @@
+{
+  "slug": "2026-12-20-psa-gold-mega-korean-ok",
+  "rank": 1,
+  "sources": "출처: PSA 공식 발표 (12월 18일 업데이트)",
+  "links": [
+    "https://www.psacard.com/articles/articleview/15794/psa-stops-grading-english-mega-hyper-rare-pokemon-cards"
+  ],
+  "caption": "한국판 골드는 살았다 ㄷㄷ\n출처: PSA 공식 발표 (12월 18일 업데이트)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #PSA #PSA감정 #메가진화 #골드카드",
+  "threads": "한국판 골드는 살았다 ㄷㄷ\n출처: PSA 공식 발표 (12월 18일 업데이트)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "PSA 감정 정책 · 12월 18일 바뀜",
+      "title": "골드 메가 카드\nPSA 감정\n[[한국판은 OK]]",
+      "art": {
+        "main": "gem",
+        "side": "slab",
+        "accent": "check"
+      }
+    },
+    {
+      "type": "list",
+      "title": "[[어떤 언어]]만\n받아 주나요",
+      "rows": [
+        {
+          "icon": "check",
+          "title": "감정 돼요",
+          "desc": "한국어·일본어·번체 중국어·\n태국어·인도네시아어판"
+        },
+        {
+          "icon": "prohibited",
+          "title": "감정 안 돼요",
+          "desc": "영어판을 비롯한 나머지 언어판"
+        },
+        {
+          "icon": "calendar",
+          "title": "12월 18일 확대",
+          "desc": "11월 25일엔 영어판만 막았어요"
+        }
+      ]
+    },
+    {
+      "type": "hero",
+      "title": "금박이\n[[바랠 수]] 있대요",
+      "art": {
+        "main": "gem",
+        "badge": "warning"
+      },
+      "caption": "앞면 금박이 시간이 지나며 얼룩지거나\n바래는 제조 문제를 찾았대요\n이미 받은 PSA 점수는 그대로예요"
+    },
+    {
+      "type": "bullets",
+      "title": "막힌 골드 [[9장]]\n한국판은 빼고요",
+      "art": {
+        "main": "slab",
+        "badge": "prohibited"
+      },
+      "bullets": [
+        "메가가디안·메가루카리오·메가리자몽X",
+        "메가리자몽Y·메가망나뇽·메가지가르데",
+        "메가개굴닌자·메가다크라이·메가레쿠쟈"
+      ]
+    }
+  ]
+}
