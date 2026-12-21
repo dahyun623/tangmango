@@ -1,0 +1,43 @@
+{
+  "slug": "2026-12-21-umbreon-ex-price-drop",
+  "rank": 1,
+  "sources": "출처: 한국경제 (12월 20일 보도), 카드티커 12월 17일 시세",
+  "links": [
+    "https://www.hankyung.com/article/2026122012631",
+    "https://doubleholo.com/card/268/umbreon-ex-prismatic-evolutions-161"
+  ],
+  "caption": "블래키 너마저 ㄷㄷ\n출처: 한국경제 (12월 20일 보도), 카드티커 12월 17일 시세\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #블래키 #블래키ex #레쿠쟈",
+  "threads": "블래키 너마저 ㄷㄷ\n출처: 한국경제 (12월 20일 보도), 카드티커 12월 17일 시세",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "영문판 · 12월 17일 미국 시세",
+      "title": "블래키 ex\n석 달 새 [[54만원]]\n내렸어요",
+      "art": {"main": "chart_down", "side": "slab", "accent": "sparkles"}
+    },
+    {
+      "type": "list",
+      "title": "인기 카드도\n[[나란히]] 내렸어요",
+      "rows": [
+        {"icon": "chart_down", "title": "블래키 ex 161/131", "desc": "190만 6천원 → 136만 6천원 · 28.3% 하락"},
+        {"icon": "chart_down", "title": "레쿠쟈 VMAX 218/203", "desc": "지금 144만원대 · 14.8% 하락"},
+        {"icon": "chart_down", "title": "회색 펠트 모자 피카츄", "desc": "지금 118만원대 · 18.8% 하락"}
+      ]
+    },
+    {
+      "type": "number",
+      "title": "비싼 영문판 카드\n[[대부분]] 내렸어요",
+      "label": "상위 150종 중 석 달 새 내린 카드 수",
+      "number": "118",
+      "icon": "chart_down"
+    },
+    {
+      "type": "list",
+      "title": "[[한국판]]도 내렸고\n공급은 늘었어요",
+      "rows": [
+        {"icon": "fire", "title": "한국판 리자몽 ex", "desc": "한 달 새 판매 희망가 7만 8천 → 4만 5천원"},
+        {"icon": "package", "title": "1년 새 약 100억 장", "desc": "2025년 4월~2026년 3월 새로 찍은 카드"}
+      ]
+    }
+  ]
+}
