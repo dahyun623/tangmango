@@ -1,0 +1,34 @@
+{
+  "slug": "2026-12-21-pikamania-pikachu-auction",
+  "rank": 2,
+  "sources": "출처: Cardsrealm (12월 20일), PreGradeCards (12월 18일)",
+  "links": [
+    "https://pokemon.cardsrealm.com/en-us/articles/pikachu-pikamania-sells-for-over-2-million-at-auction",
+    "https://pregradecards.com/blog/this-week-in-the-hobby-december-18-2026"
+  ],
+  "caption": "그림 한 장이 27억이라니 ㄷㄷ\n출처: Cardsrealm (12월 20일), PreGradeCards (12월 18일)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #피카츄 #피카츄카드 #PSA10 #희귀카드",
+  "threads": "그림 한 장이 27억이라니 ㄷㄷ\n출처: Cardsrealm (12월 20일), PreGradeCards (12월 18일)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "12월 18일 · 미국 경매",
+      "title": "그림 대회\n피카츄 카드\n[[약 27억원]] 낙찰",
+      "art": {"main": "trophy", "side": "slab", "accent": "sparkles"}
+    },
+    {
+      "type": "hero",
+      "title": "당선된 그림이\n[[진짜 카드]]가 됐어요",
+      "art": {"main": "star", "side": "slab", "accent": "sparkles"},
+      "caption": "3DS 게임 '포켓몬 아트 아카데미' 그림 대회\n2015년 일본 프로모 카드예요\n작가에게 약 100장만 줬어요"
+    },
+    {
+      "type": "list",
+      "title": "얼마나\n[[귀한]] 카드냐면요",
+      "rows": [
+        {"icon": "slab", "title": "PSA 10은 20장뿐", "desc": "이번에 팔린 카드도 PSA 10"},
+        {"icon": "money_bag", "title": "수수료 포함 204만 달러", "desc": "낙찰가 170만 달러 · 입찰 54번"},
+        {"icon": "chart_up", "title": "지난번의 약 4.5배", "desc": "직전 판매가는 44만 9,775달러"}
+      ]
+    }
+  ]
+}
