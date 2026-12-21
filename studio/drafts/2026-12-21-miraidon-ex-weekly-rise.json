@@ -1,0 +1,34 @@
+{
+  "slug": "2026-12-21-miraidon-ex-weekly-rise",
+  "rank": 3,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준, 12월 16~17일 거래까지",
+  "links": [
+    "https://pokeka.xyz/jp/en/card/2m9qk3v64630a",
+    "https://pokeka.xyz/jp/en/card/1z1ku34gs9z7t"
+  ],
+  "caption": "미라이돈 조용히 달리는 중\n시세: POKEKA (pokeka.xyz) 기준, 12월 16~17일 거래까지\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #미라이돈 #글레이시아 #블레이범",
+  "threads": "미라이돈 조용히 달리는 중\n시세: POKEKA (pokeka.xyz) 기준, 12월 16~17일 거래까지",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "일본판 PSA 10 · 급등 카드",
+      "title": "미라이돈 ex\n일주일 새\n[[25% 넘게]] 올랐어요",
+      "art": {"main": "chart_up", "side": "slab", "accent": "sparkles"}
+    },
+    {
+      "type": "number",
+      "title": "거래도\n[[두 배 넘게]] 늘었어요",
+      "label": "일주일 판매 · 지난주엔 16건",
+      "number": "41건",
+      "icon": "fire"
+    },
+    {
+      "type": "list",
+      "title": "같이 [[오른]]\n일본판 PSA 10",
+      "rows": [
+        {"icon": "chart_up", "title": "글레이시아", "desc": "sv8a 040 · 일주일 새 25~50% 상승"},
+        {"icon": "chart_up", "title": "심향의 블레이범", "desc": "sv9a 070 · 한 달 새 25~50% 상승"}
+      ]
+    }
+  ]
+}
