@@ -1,6 +1,6 @@
-name: 1위 자동 게시
+name: 후보 자동 게시
 
-# 「카드뉴스 만들기·게시」가 1위를 그리면 저녁 6시에 이걸 불러서, 그때도 승인 대기면 자동으로 게시한다.
+# 「카드뉴스 만들기·게시」가 후보마다 게시 시간(18시부터 순위별 1시간 간격)에 이걸 불러서, 그때도 승인 대기면 자동으로 게시한다.
 # 막고 싶으면 그 전에 1위 실행에서 Reject 하면 된다.
 on:
   workflow_dispatch:
@@ -12,9 +12,13 @@ on:
         description: "true 면 게시하지 않고 확인만"
         required: false
         default: "false"
+      delay_minutes:
+        description: "게시 전에 기다릴 분"
+        required: false
+        default: "0"
 
 concurrency:
-  group: auto-top
+  group: auto-top-${{ github.event.inputs.slug || 'today' }}
   cancel-in-progress: false
 
 permissions:
@@ -24,11 +28,18 @@ permissions:
 jobs:
   auto-top:
     runs-on: ubuntu-latest
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: 1위 확인·게시
+      - name: 게시 시간까지 기다리기
+        env:
+          DELAY: ${{ github.event.inputs.delay_minutes || '0' }}
+        run: |
+          echo "${DELAY}분 기다림"
+          sleep $(( DELAY * 60 ))
+      - name: 승인 대기 확인·게시
         env:
           GH_TOKEN: ${{ github.token }}
           SLUG: ${{ github.event.inputs.slug }}

@@ -156,25 +156,31 @@ jobs:
         run: python3 publisher/publish.py "posts/$POST"
 
   auto-wait:
-    # 1위는 저녁 6시(한국 시간)까지 기다렸다가, 그때도 승인 대기면 「1위 자동 게시」가 올린다
+    # 후보는 저녁 6시부터 순위대로 1시간 간격(1위 18시, 2위 19시, 3위 20시, 4위 21시)으로,
+    # 그때도 승인 대기면 「1위 자동 게시」가 올린다. 거절한 후보는 그대로 둔다.
     needs: render
-    if: needs.render.outputs.rank == '1' && !startsWith(needs.render.outputs.slug, 'test-')
+    if: needs.render.outputs.rank != '' && !startsWith(needs.render.outputs.slug, 'test-')
     runs-on: ubuntu-latest
     timeout-minutes: 358
     permissions:
       actions: write
     steps:
-      - name: 저녁 6시까지 기다린 뒤 자동 게시 요청
+      - name: 게시 시간까지 기다린 뒤 자동 게시 요청
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SLUG: ${{ needs.render.outputs.slug }}
+          RANK: ${{ needs.render.outputs.rank }}
         run: |
           NOW=$(date +%s)
-          TARGET=$(TZ=Asia/Seoul date -d "today 18:00" +%s)
+          OFFSET=$(( (RANK - 1) * 3600 ))
+          TARGET=$(( $(TZ=Asia/Seoul date -d "today 18:00" +%s) + OFFSET ))
+          [ "$TARGET" -le "$NOW" ] && TARGET=$(( NOW + 7200 + OFFSET ))   # 이미 지났으면 2시간 뒤부터
           WAIT=$(( TARGET - NOW ))
-          [ "$WAIT" -le 0 ] && WAIT=$(( 120 * 60 ))   # 6시가 지났으면 2시간 뒤
           [ "$WAIT" -gt $(( 352 * 60 )) ] && WAIT=$(( 352 * 60 ))
-          echo "$(( WAIT / 60 ))분 기다림"
+          echo "${RANK}위: $(( WAIT / 60 ))분 기다림"
           sleep "$WAIT"
-          gh workflow run auto-top.yml --repo "$REPO" --ref main -f slug="$SLUG"
+          REMAIN=$(( (TARGET - $(date +%s)) / 60 ))
+          [ "$REMAIN" -lt 0 ] && REMAIN=0
+          echo "남은 시간 ${REMAIN}분은 「1위 자동 게시」에서 기다림"
+          gh workflow run auto-top.yml --repo "$REPO" --ref main -f slug="$SLUG" -f delay_minutes="$REMAIN"
