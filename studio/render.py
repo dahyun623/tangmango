@@ -126,16 +126,18 @@ def title_size(s, sizes):
     return sizes[-1][1]
 
 
-def header(page, total, on_mango=False):
+def header(page, total, on_mango=False, tag=None):
     pill_bg = "#FFFFFF" if on_mango else MANGO
+    mid = f'<div class="htagw"><div class="htag">{text(tag)}</div></div>' if tag else ""
     return f"""
   <div class="head">
     <div class="brand"><img src="{AVATAR}" alt="탕망고 로고"><span>탕망고</span></div>
+    {mid}
     <div class="pill" style="background:{pill_bg}">{page} / {total}</div>
   </div>"""
 
 
-def art_block(art, layout):
+def art_block(art, layout, circle=None):
     """Illustration: a soft circle, a main icon, an optional side item, accent and badge."""
     main, side = art.get("main"), art.get("side")
     accent, badge = art.get("accent"), art.get("badge")
@@ -153,7 +155,7 @@ def art_block(art, layout):
 
     # hero / bullets: drawn inside a flex:1 box
     parts.append('<div style="flex:1;position:relative">')
-    parts.append(f'<div style="position:absolute;left:170px;top:40px;width:580px;height:580px;border-radius:50%;background:{SOFT}"></div>')
+    parts.append(f'<div style="position:absolute;left:170px;top:40px;width:580px;height:580px;border-radius:50%;background:{circle or SOFT}"></div>')
     if side:
         if main:
             parts.append(f'<img src="{icon(main)}" style="position:absolute;left:150px;top:230px;width:400px;height:400px">')
@@ -180,21 +182,16 @@ COVER_SIZES = [(6, 116), (8, 104), (10, 92), (99, 80)]
 # ---------------------------------------------------------------- slide types
 
 def s_cover(sl, page, total):
-    tag = f'<div class="tag">{text(sl["tag"])}</div>' if sl.get("tag") else '<div style="height:70px"></div>'
+    """사진(또는 아이콘)을 크게 위에, 제목은 아래에. 태그는 머리줄 가운데."""
     size = title_size(sl["title"], COVER_SIZES)
     if PHOTO:
-        uri, credit = PHOTO
-        visual = f"""<div class="photo">
-    <img class="pfg" src="{uri}">
-    <div class="credit">{html.escape(credit)}</div>
-  </div>"""
+        visual = photo_box(PHOTO, "cphoto")
     else:
-        visual = art_block(sl.get("art", {}), "cover")
-    return frame(MANGO, header(page, total, on_mango=True) + f"""
-  {tag}
-  <h1 style="margin:34px 0 0;font-size:{size}px;line-height:1.12">{text(sl["title"])}</h1>
+        visual = f'<div class="cart">{art_block(sl.get("art", {}), "hero", circle="rgba(255,255,255,0.5)")}</div>'
+    return frame(MANGO, header(page, total, on_mango=True, tag=sl.get("tag")) + f"""
   {visual}
-  <div class="swipe">넘겨서 보기 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>""")
+  <h1 class="ctitle" style="font-size:{size}px">{text(sl["title"])}</h1>
+  <div class="cswipe">넘겨서 보기 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>""")
 
 
 def body_title(sl):
@@ -305,6 +302,13 @@ h1{{font-weight:900;letter-spacing:-0.04em}}
 .follow img{{width:60px;height:60px}}
 .photo{{flex:1;position:relative;margin:44px 0 74px;border:5px solid {INK};border-radius:36px;overflow:hidden;background:#fff;box-shadow:10px 10px 0 {INK}}}
 .pfg{{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}}
+.htagw{{flex:1;min-width:0;display:flex;justify-content:center;padding:0 22px}}
+.htag{{max-width:100%;background:{INK};color:#fff;font-size:28px;font-weight:800;border-radius:12px;padding:10px 20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.cphoto{{flex:1;position:relative;margin-top:44px;border:5px solid {INK};border-radius:36px;overflow:hidden;background:#fff;box-shadow:10px 10px 0 {INK}}}
+.cart{{flex:1;display:flex;flex-direction:column;margin-top:20px}}
+.ctitle{{margin:48px 0 0;line-height:1.12}}
+.ctitle .hl{{background:linear-gradient(transparent 58%, #FFFFFF 58%, #FFFFFF 92%, transparent 92%)}}
+.cswipe{{margin-top:16px;align-self:flex-end;display:flex;align-items:center;gap:8px;font-size:28px;font-weight:800}}
 .bphoto{{flex:1;position:relative;margin:40px 0 36px;border:4px solid {INK};border-radius:32px;overflow:hidden;background:#fff;box-shadow:8px 8px 0 {INK}}}
 .rthumb{{width:150px;height:150px;flex:none;border-radius:24px;background:#fff;border:3px solid {INK};overflow:hidden}}
 .rthumb img{{width:100%;height:100%;object-fit:contain}}
