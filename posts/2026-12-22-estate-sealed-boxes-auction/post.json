@@ -1,0 +1,60 @@
+{
+  "slug": "2026-12-22-estate-sealed-boxes-auction",
+  "rank": 2,
+  "sources": "출처: 아시아경제·애니멀플래닛 (12월 22일), 도쿄리포터 (12월 17일)",
+  "links": [
+    "https://view.asiae.co.kr/article/2026122209294450081",
+    "https://www.tokyoreporter.com/japan-news/trove-of-vintage-pokemon-cards-worth-millions-found-inside-kansai-stigmatized-property/"
+  ],
+  "caption": "벽장 정리하다 로또 맞은 수준 ㄷㄷ\n출처: 아시아경제·애니멀플래닛 (12월 22일), 도쿄리포터 (12월 17일)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #미개봉박스 #구판 #일판포켓몬카드",
+  "threads": "벽장 정리하다 로또 맞은 수준 ㄷㄷ\n출처: 아시아경제·애니멀플래닛 (12월 22일), 도쿄리포터 (12월 17일)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "일본 · 약 25년 전 미개봉 박스",
+      "title": "유품 정리하다\n나온 카드 상자\n[[7천만원]] 넘게 낙찰",
+      "art": {
+        "main": "package",
+        "side": "slab",
+        "accent": "sparkles"
+      }
+    },
+    {
+      "type": "list",
+      "title": "벽장 속에서\n[[15상자]]가 나왔어요",
+      "rows": [
+        {
+          "icon": "house",
+          "title": "간사이 지역 단독주택",
+          "desc": "올해 1월 유품 정리 업체가 벽장에서 발견"
+        },
+        {
+          "icon": "package",
+          "title": "9상자는 비닐 포장 그대로",
+          "desc": "상자마다 팩 20~60개"
+        },
+        {
+          "icon": "hourglass",
+          "title": "1999~2000년쯤 상품",
+          "desc": "포켓몬 카드 초창기 제품"
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "title": "미국 골딘 경매\n[[한 상자]] 낙찰가",
+      "label": "약 5만 6천 달러 · 7천만원이 넘는 금액",
+      "number": "약 900만엔"
+    },
+    {
+      "type": "hero",
+      "title": "남은 물건도\n[[내년 초]] 경매에",
+      "art": {
+        "main": "megaphone",
+        "side": "package",
+        "accent": "sparkles"
+      },
+      "caption": "남은 미개봉 상자와 굿즈도 차례로 경매에 나올 예정이에요."
+    }
+  ]
+}
