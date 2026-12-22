@@ -39,6 +39,7 @@ REPO = ROOT.parent
 ICONS = ROOT / "icons"
 PHOTOS = ROOT / "photos"
 PHOTO = None  # (data uri, credit) for the cover, set in main()
+SPEC = {}     # the draft being drawn, set in main()
 
 MANGO = "#FFB300"
 SOFT = "#FFE6A6"
@@ -64,9 +65,9 @@ def icon(name):
 AVATAR = data_uri(ROOT / "brand" / "avatar.png")
 
 
-def find_photo(spec):
-    slug = spec["slug"]
-    path = next((PHOTOS / f"{slug}.{ext}" for ext in ("jpg", "jpeg", "png", "webp") if (PHOTOS / f"{slug}.{ext}").exists()), None)
+def load_photo(stem, spec):
+    """studio/photos/<stem>.jpg|jpeg|png|webp → (data uri, credit), or None."""
+    path = next((PHOTOS / f"{stem}.{ext}" for ext in ("jpg", "jpeg", "png", "webp") if (PHOTOS / f"{stem}.{ext}").exists()), None)
     if not path:
         return None
     from PIL import Image, ImageOps
@@ -81,11 +82,29 @@ def find_photo(spec):
     uri = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
     credit = ""
-    txt = PHOTOS / f"{slug}.txt"
+    txt = PHOTOS / f"{stem}.txt"
     if txt.exists():
         credit = (txt.read_text(encoding="utf-8").strip().splitlines() or [""])[0].strip()
     credit = credit or spec.get("photo_credit") or "사진: " + re.sub(r"^출처\s*:\s*", "", spec["sources"])
     return uri, credit
+
+
+def find_photo(spec):
+    """Cover photo: <slug> (from links[0]) or <slug>-01 (from the cover's photo_page)."""
+    return load_photo(spec["slug"], spec) or load_photo(f"{spec['slug']}-01", spec)
+
+
+def slide_photo(page, row=None):
+    stem = f"{SPEC['slug']}-{page:02d}" + (f"-{row}" if row else "")
+    return load_photo(stem, SPEC)
+
+
+def photo_box(photo, cls="bphoto"):
+    uri, credit = photo
+    return f"""<div class="{cls}">
+    <img class="pfg" src="{uri}">
+    <div class="credit">{html.escape(credit)}</div>
+  </div>"""
 
 
 def text(s):
@@ -185,23 +204,43 @@ def body_title(sl):
 
 def s_hero(sl, page, total):
     cap = f'<div class="cap">{text(sl["caption"])}</div>' if sl.get("caption") else ""
-    return frame("#FFFFFF", header(page, total) + body_title(sl) + art_block(sl.get("art", {}), "hero") + cap)
+    ph = slide_photo(page)
+    visual = photo_box(ph) if ph else art_block(sl.get("art", {}), "hero")
+    return frame("#FFFFFF", header(page, total) + body_title(sl) + visual + cap)
 
 
 def s_list(sl, page, total):
-    rows = "".join(
-        f"""
+    rows, credits = [], []
+    for i, r in enumerate(sl["rows"], 1):
+        ph = slide_photo(page, i)
+        if ph:
+            credits.append(ph[1])
+            thumb = f'<div class="rthumb"><img src="{ph[0]}"></div>'
+        else:
+            thumb = f'<div class="ricon"><img src="{icon(r["icon"])}"></div>'
+        rows.append(f"""
     <div class="row">
-      <div class="ricon"><img src="{icon(r['icon'])}"></div>
+      {thumb}
       <div><div class="rtitle">{text(r['title'])}</div><div class="rdesc">{text(r.get('desc', ''))}</div></div>
-    </div>"""
-        for r in sl["rows"]
-    )
-    return frame("#FFFFFF", header(page, total) + body_title(sl) + f'<div class="rows">{rows}</div>')
+    </div>""")
+    note = ""
+    if credits:
+        note = f'<div class="rcredit">{html.escape(" · ".join(dict.fromkeys(credits)))}</div>'
+    return frame("#FFFFFF", header(page, total) + body_title(sl) + f'<div class="rows">{"".join(rows)}</div>' + note)
 
 
 def s_number(sl, page, total):
     num = sl["number"]
+    ph = slide_photo(page)
+    if ph:  # 사진이 있으면: 제목 → 사진 → 숫자 한 줄
+        label = f'<div style="font-size:40px;font-weight:800;color:{SUB}">{text(sl["label"])}</div>' if sl.get("label") else ""
+        warn = f"""<div class="warn" style="margin-top:24px"><img src="{icon('warning')}"><div>{text(sl["warning"])}</div></div>""" if sl.get("warning") else ""
+        return frame("#FFFFFF", header(page, total) + body_title(sl) + photo_box(ph) + f"""
+  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:30px">
+    {label}
+    <div class="hl" style="font-size:150px;font-weight:900;letter-spacing:-0.05em;line-height:1">{html.escape(num)}</div>
+  </div>
+  {warn}""")
     nsize = 300 if len(num) <= 4 else (230 if len(num) <= 6 else 170)
     ic = f'<img src="{icon(sl["icon"])}" style="width:300px;height:300px;transform:rotate(-8deg)">' if sl.get("icon") else ""
     label = f'<div style="font-size:44px;font-weight:800;color:{SUB};margin-bottom:30px">{text(sl["label"])}</div>' if sl.get("label") else ""
@@ -221,7 +260,9 @@ def s_number(sl, page, total):
 
 def s_bullets(sl, page, total):
     items = "".join(f'<div class="bul"><span></span>{text(b)}</div>' for b in sl["bullets"])
-    return frame("#FFFFFF", header(page, total) + body_title(sl) + art_block(sl.get("art", {}), "bullets") + f'<div class="buls">{items}</div>')
+    ph = slide_photo(page)
+    visual = photo_box(ph) if ph else art_block(sl.get("art", {}), "bullets")
+    return frame("#FFFFFF", header(page, total) + body_title(sl) + visual + f'<div class="buls">{items}</div>')
 
 
 def s_closing(sources):
@@ -264,6 +305,10 @@ h1{{font-weight:900;letter-spacing:-0.04em}}
 .follow img{{width:60px;height:60px}}
 .photo{{flex:1;position:relative;margin:44px 0 74px;border:5px solid {INK};border-radius:36px;overflow:hidden;background:#fff;box-shadow:10px 10px 0 {INK}}}
 .pfg{{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}}
+.bphoto{{flex:1;position:relative;margin:40px 0 36px;border:4px solid {INK};border-radius:32px;overflow:hidden;background:#fff;box-shadow:8px 8px 0 {INK}}}
+.rthumb{{width:150px;height:150px;flex:none;border-radius:24px;background:#fff;border:3px solid {INK};overflow:hidden}}
+.rthumb img{{width:100%;height:100%;object-fit:contain}}
+.rcredit{{margin-top:22px;text-align:right;font-size:22px;font-weight:700;color:{SUB}}}
 .credit{{position:absolute;right:18px;bottom:16px;max-width:82%;background:rgba(23,23,28,0.75);color:#fff;font-size:22px;font-weight:700;border-radius:999px;padding:8px 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 """
 
@@ -276,7 +321,7 @@ def font_links():
 
 
 def main():
-    global PHOTO
+    global PHOTO, SPEC
     spec_path = pathlib.Path(sys.argv[1])
     sheet = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
     out_arg = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None
@@ -294,6 +339,7 @@ def main():
     if len(threads) > 500:
         raise SystemExit(f"threads 글이 500자를 넘어요 ({len(threads)}자)")
 
+    SPEC = spec
     PHOTO = find_photo(spec)
     total = len(slides) + 1
     pages = [KINDS[s["type"]](s, i + 1, total) for i, s in enumerate(slides)] + [s_closing(spec["sources"])]
