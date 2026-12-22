@@ -1,0 +1,35 @@
+{
+  "slug": "2026-12-22-30th-pikachu-ex-sar-drop",
+  "rank": 3,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준, 12월 17일 거래까지",
+  "links": [
+    "https://pokeka.xyz/jp/en/card/atq71sbalkgw",
+    "https://pokeka.xyz/jp/en/card/2xgknc1g6xabk"
+  ],
+  "caption": "30주년 카드도 숨 고르는 중\n시세: POKEKA (pokeka.xyz) 기준, 12월 17일 거래까지\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #30주년 #피카츄 #PSA10",
+  "threads": "30주년 카드도 숨 고르는 중\n시세: POKEKA (pokeka.xyz) 기준, 12월 17일 거래까지",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "30th CELEBRATION · 일본판 PSA 10",
+      "title": "피카츄 ex SAR\n일주일 새\n[[25% 넘게]] 내렸어요",
+      "art": {"main": "chart_down", "side": "slab", "accent": "sparkles"}
+    },
+    {
+      "type": "list",
+      "title": "30주년 카드\n[[나란히]] 내렸어요",
+      "rows": [
+        {"icon": "chart_down", "title": "피카츄 ex SAR", "desc": "126번 · PSA 10 · 25% 넘게 하락"},
+        {"icon": "chart_down", "title": "뮤츠 ex SAR", "desc": "128번 · PSA 10 · 25% 넘게 하락"},
+        {"icon": "chart_down", "title": "잉어킹", "desc": "165번 · PSA 10 · 25% 넘게 하락"}
+      ]
+    },
+    {
+      "type": "number",
+      "title": "값은 내렸는데\n거래는 [[두 배 넘게]]",
+      "label": "뮤츠 ex SAR 이번 주 팔린 수 (지난주 7건)",
+      "number": "15건",
+      "icon": "fire"
+    }
+  ]
+}
