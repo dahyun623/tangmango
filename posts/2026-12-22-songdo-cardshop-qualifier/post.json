@@ -1,0 +1,77 @@
+{
+  "slug": "2026-12-22-songdo-cardshop-qualifier",
+  "rank": 1,
+  "sources": "출처: 포켓몬코리아 공식 공지 (12월 21일)",
+  "links": [
+    "https://pokemonkorea.co.kr/news/2/21603"
+  ],
+  "caption": "송도 근처면 이건 가봐야지\n출처: 포켓몬코리아 공식 공지 (12월 21일)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드대회 #포켓몬카드샵 #송도",
+  "threads": "송도 근처면 이건 가봐야지\n출처: 포켓몬코리아 공식 공지 (12월 21일)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "12월 27일(일) · 참가비 무료",
+      "title": "포켓몬 카드샵\n송도 대표 선발전\n[[예약 선착순]]",
+      "art": {
+        "main": "trophy",
+        "side": "slab",
+        "accent": "sparkles"
+      }
+    },
+    {
+      "type": "list",
+      "title": "예약은\n[[온라인]]으로만",
+      "rows": [
+        {
+          "icon": "calendar",
+          "title": "12월 27일(일) 오후 2시",
+          "desc": "장소: 포켓몬 카드샵 송도"
+        },
+        {
+          "icon": "ticket",
+          "title": "12월 22일 19시 예약 시작",
+          "desc": "26일 23시 59분까지 · 선착순 최대 64명"
+        },
+        {
+          "icon": "check",
+          "title": "전연령 오픈 리그",
+          "desc": "참가비 무료 · 당일 현장 접수 없음"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "32명 이상 모이면\n우승 [[확장팩 2박스]]",
+      "rows": [
+        {
+          "icon": "trophy",
+          "title": "우승",
+          "desc": "확장팩 2박스 · 32명 미만이면 1박스"
+        },
+        {
+          "icon": "crown",
+          "title": "준우승",
+          "desc": "확장팩 1박스 · 32명 미만이면 15팩"
+        },
+        {
+          "icon": "gift",
+          "title": "참가만 해도",
+          "desc": "프로모 카드 팩 1팩"
+        }
+      ]
+    },
+    {
+      "type": "bullets",
+      "title": "덱 레시피는\n[[미리]] 챙겨요",
+      "art": {
+        "main": "package",
+        "accent": "sparkles"
+      },
+      "bullets": [
+        "60장 덱 · 프라이즈 6장",
+        "현장에 레시피 양식이 없어요",
+        "카드 실드는 꼭 끼워 와요"
+      ]
+    }
+  ]
+}
