@@ -44,6 +44,10 @@ if [ "$PENDING" = "0" ]; then
   exit 0
 fi
 
+# 기다리는 사이에 먼데이 앱에서 자동 게시를 껐으면 올리지 않는다
+STATE=$(gh api "repos/$REPO/actions/workflows/auto-top.yml" --jq .state || echo active)
+if [ "$STATE" != "active" ]; then echo "자동 게시가 꺼져 있어서 그대로 둠"; exit 0; fi
+
 gh run cancel "$RUN_ID"
 if [ "${DRY_RUN:-false}" = "true" ]; then
   echo "시험 실행이라 게시는 하지 않음"

@@ -183,4 +183,7 @@ jobs:
           REMAIN=$(( (TARGET - $(date +%s)) / 60 ))
           [ "$REMAIN" -lt 0 ] && REMAIN=0
           echo "남은 시간 ${REMAIN}분은 「1위 자동 게시」에서 기다림"
+          # 먼데이 앱에서 자동 게시를 꺼 두면 올리지 않고 승인 대기로 둔다
+          STATE=$(gh api "repos/$REPO/actions/workflows/auto-top.yml" --jq .state || echo active)
+          if [ "$STATE" != "active" ]; then echo "자동 게시가 꺼져 있어서 그대로 둠"; exit 0; fi
           gh workflow run auto-top.yml --repo "$REPO" --ref main -f slug="$SLUG" -f delay_minutes="$REMAIN"
