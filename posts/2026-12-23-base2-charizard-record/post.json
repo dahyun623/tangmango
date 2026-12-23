@@ -1,0 +1,55 @@
+{
+  "slug": "2026-12-23-base2-charizard-record",
+  "rank": 2,
+  "sources": "출처: Polygon, Cards Realm (12월 21~22일)",
+  "links": [
+    "https://www.yahoo.com/entertainment/articles/record-breaking-charizard-pok-mon-194019716.html",
+    "https://pokemon.cardsrealm.com/en-ca/articles/base-set-2-charizard-sells-for-record-us-96000-at-auction"
+  ],
+  "caption": "재판 리자몽도 이 가격 ㄷㄷ\n출처: Polygon, Cards Realm (12월 21~22일)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #리자몽 #PSA10 #포켓몬카드경매",
+  "threads": "재판 리자몽도 이 가격 ㄷㄷ\n출처: Polygon, Cards Realm (12월 21~22일)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "PSA 10 · 12월 21일 경매",
+      "title": "[[베이스2 리자몽]]\n9만6천 달러 신기록",
+      "art": {
+        "main": "slab",
+        "side": "money_bag",
+        "accent": "sparkles"
+      }
+    },
+    {
+      "type": "number",
+      "title": "석 달 새\n최고가 [[67%]] 상승",
+      "photo_page": "https://www.fanaticscollect.com/weekly/deb5be84-f2ba-11f1-82cb-0a58a9feac02/2000-pokemon-base-set-2-holo-charizard-4-psa-10-gem-mint",
+      "label": "9월 직전 최고가 5만7,600달러 → 이번 낙찰가",
+      "number": "$96,000",
+      "icon": "chart_up"
+    },
+    {
+      "type": "list",
+      "title": "PSA 10은\n[[70장]]뿐",
+      "rows": [
+        {
+          "icon": "slab",
+          "title": "PSA 9는 1,407장",
+          "desc": "PSA 10의 약 20배",
+          "photo_page": "https://www.pokeinvest.io/card/base-set-2/charizard-4"
+        },
+        {
+          "icon": "receipt",
+          "title": "PSA 9 1,725달러",
+          "desc": "11월 10일 거래가",
+          "photo_page": "https://pokeka.xyz/en/en/card/qs0pkvjcbefi"
+        },
+        {
+          "icon": "package",
+          "title": "베이스 세트 2",
+          "desc": "2000년 발매 재수록 세트 · 130장",
+          "photo_page": "https://www.fanaticscollect.com/weekly/deb5be84-f2ba-11f1-82cb-0a58a9feac02/2000-pokemon-base-set-2-holo-charizard-4-psa-10-gem-mint"
+        }
+      ]
+    }
+  ]
+}
