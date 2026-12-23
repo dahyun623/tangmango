@@ -1,0 +1,43 @@
+{
+  "slug": "2026-12-23-master-ball-eevee-rise",
+  "rank": 3,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준, 12월 22일",
+  "links": [
+    "https://pokeka.xyz/jp/en/card/17hx8p6chjivf",
+    "https://pokeka.xyz/jp/en/card/1yyfvb9gznycv"
+  ],
+  "caption": "이브이는 역시 이브이\n시세: POKEKA (pokeka.xyz) 기준, 12월 22일\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #이브이 #마스터볼 #PSA10",
+  "threads": "이브이는 역시 이브이\n시세: POKEKA (pokeka.xyz) 기준, 12월 22일",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "테라스탈 페스타 ex · 일본판 PSA 10",
+      "title": "마스터볼 이브이\n일주일 새\n[[25% 넘게]] 상승",
+      "art": {"main": "chart_up", "side": "slab", "accent": "sparkles"}
+    },
+    {
+      "type": "number",
+      "title": "거래도\n[[두 배 넘게]] 증가",
+      "photo_page": "https://pokeka.xyz/jp/en/card/17hx8p6chjivf",
+      "label": "마스터볼 이브이 일주일 거래 (지난주 14건)",
+      "number": "39건",
+      "icon": "fire"
+    },
+    {
+      "type": "list",
+      "title": "같이 [[오른]]\n일본판 PSA 10",
+      "rows": [
+        {"icon": "chart_up", "title": "마스터볼 글레이시아", "desc": "테라스탈 페스타 ex · 25~50% 상승", "photo_page": "https://pokeka.xyz/jp/en/card/1yyfvb9gznycv"},
+        {"icon": "chart_up", "title": "레쿠쟈 VMAX", "desc": "VMAX 클라이맥스 284번 · 25~50% 상승", "photo_page": "https://pokeka.xyz/jp/en/card/1iq7yo9zli45v"}
+      ]
+    },
+    {
+      "type": "number",
+      "title": "에리카의 초대 SAR\n3일 새 [[37건]] 거래",
+      "photo_page": "https://pokeka.xyz/jp/en/card/1mo5gkwqnj8vp",
+      "label": "포켓몬 카드 151 · 평소 거래 속도의",
+      "number": "7.7배",
+      "icon": "fire"
+    }
+  ]
+}
