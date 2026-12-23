@@ -1,0 +1,82 @@
+{
+  "slug": "2026-12-23-songdo-open-tournament",
+  "rank": 1,
+  "sources": "출처: 포켓몬코리아 공식 공지 (12월 21일)",
+  "links": [
+    "https://pokemonkorea.co.kr/pokemon_cardshop/menu846"
+  ],
+  "photo_credit": "사진: 포켓몬코리아",
+  "caption": "송도 주말 대회 하나 더\n출처: 포켓몬코리아 공식 공지 (12월 21일)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드대회 #포켓몬카드샵 #송도",
+  "threads": "송도 주말 대회 하나 더\n출처: 포켓몬코리아 공식 공지 (12월 21일)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "참가비 무료 · 예약 25일 마감",
+      "title": "[[송도 카드샵]]\n오픈 대회 12월 26일",
+      "art": {
+        "main": "trophy",
+        "side": "slab",
+        "accent": "sparkles"
+      }
+    },
+    {
+      "type": "list",
+      "title": "예약\n[[12월 25일]] 마감",
+      "photo_page": "https://pokemonkorea.co.kr/pokemon_cardshop/menu846",
+      "rows": [
+        {
+          "icon": "calendar",
+          "title": "12월 26일(토) 오후 2시",
+          "desc": "포켓몬 카드샵 송도 (연수구 해돋이로 116)",
+          "photo_page": "https://pokemonkorea.co.kr/pokemon_cardshop/menu846"
+        },
+        {
+          "icon": "ticket",
+          "title": "25일(금) 23:59 예약 마감",
+          "desc": "온라인 사전 예약 · 회당 최대 64명"
+        },
+        {
+          "icon": "check",
+          "title": "전연령 오픈 리그",
+          "desc": "잔여석만 당일 현장 접수"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "참가만 해도\n[[프로모 팩]]",
+      "photo_page": "https://pokemonkorea.co.kr/pokemon_cardshop/menu846",
+      "rows": [
+        {
+          "icon": "trophy",
+          "title": "우승",
+          "desc": "오리지널 상패 · 프로모 팩 5팩 · 실드"
+        },
+        {
+          "icon": "crown",
+          "title": "TOP 4 · TOP 8",
+          "desc": "프로모 팩 5팩 · 3팩 + 카드샵 실드"
+        },
+        {
+          "icon": "gift",
+          "title": "참가상",
+          "desc": "프로모 카드 팩 1팩"
+        }
+      ]
+    },
+    {
+      "type": "bullets",
+      "title": "스위스 뒤\n[[TOP 8]] 토너먼트",
+      "photo_page": "https://pokemonkorea.co.kr/pokemon_cardshop/menu846",
+      "art": {
+        "main": "package",
+        "accent": "sparkles"
+      },
+      "bullets": [
+        "60장 덱 · 프라이즈 6장 · 1판 25분",
+        "덱 레시피 접수 시 제출",
+        "8명 미만이면 취소 가능"
+      ]
+    }
+  ]
+}
