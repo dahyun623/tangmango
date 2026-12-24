@@ -1,0 +1,49 @@
+{
+  "slug": "2026-12-24-aura-seeker-release-tournament",
+  "rank": 1,
+  "sources": "출처: 포켓몬코리아 공식 공지 (12월 22일)",
+  "links": [
+    "https://pokemonkorea.co.kr/M7_tournament"
+  ],
+  "photo_credit": "사진: 포켓몬코리아",
+  "caption": "새해 첫 주말은 카드샵으로\n출처: 포켓몬코리아 공식 공지 (12월 22일)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드대회 #포켓몬카드샵 #파동시커",
+  "threads": "새해 첫 주말은 카드샵으로\n출처: 포켓몬코리아 공식 공지 (12월 22일)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "예약 12월 28일 18시 · 전국 카드샵",
+      "title": "[[파동시커]] 토너먼트\n1월 1~3일",
+      "art": {"main": "trophy", "side": "package", "accent": "sparkles"}
+    },
+    {
+      "type": "list",
+      "title": "예약\n[[12월 28일]] 18시 시작",
+      "photo_page": "https://pokemonkorea.co.kr/M7_tournament",
+      "rows": [
+        {"icon": "calendar", "title": "12월 28일(월) 18시", "desc": "온라인 예약 · 대회 전날 23:59 마감", "photo_page": "https://pokemonkorea.co.kr/M7_tournament"},
+        {"icon": "ticket", "title": "참가 조건 파동시커 3팩", "desc": "대회 당일 접수 시 구입 · 4,500원", "photo_page": "https://pokemoncard.co.kr/card/1004"},
+        {"icon": "check", "title": "전연령 오픈 리그", "desc": "회당 최대 64명 · 16명 미만 시 취소 가능", "photo_page": "https://pokemonkorea.co.kr/M7_tournament"}
+      ]
+    },
+    {
+      "type": "list",
+      "title": "전국 카드샵\n[[17곳]]",
+      "photo_page": "https://pokemonkorea.co.kr/M7_tournament",
+      "rows": [
+        {"icon": "calendar", "title": "1월 1일(금)", "desc": "평택 15:00", "photo_page": "https://pokemonkorea.co.kr/M7_tournament"},
+        {"icon": "store", "title": "1월 2일(토) · 11곳", "desc": "원주·수원·대구·목동·천안·구리\n인천·용산·부산·대전·송도", "photo_page": "https://pokemonkorea.co.kr/M7_tournament"},
+        {"icon": "store", "title": "1월 3일(일) · 5곳", "desc": "광주·울산·강릉·역삼·일산", "photo_page": "https://pokemonkorea.co.kr/M7_tournament"}
+      ]
+    },
+    {
+      "type": "list",
+      "title": "우승\n[[2박스]] + 플레이매트",
+      "photo_page": "https://pokemonkorea.co.kr/M7_tournament",
+      "rows": [
+        {"icon": "trophy", "title": "우승", "desc": "오리지널 플레이매트 · 파동시커 2박스\n프로모 팩 3팩", "photo_page": "https://pokemonkorea.co.kr/M7_tournament"},
+        {"icon": "crown", "title": "TOP 4 · TOP 8", "desc": "1박스 + 프로모 3팩 · 프로모 3팩", "photo_page": "https://pokemonkorea.co.kr/M7_tournament"},
+        {"icon": "gift", "title": "참가상", "desc": "프로모 카드 팩 1팩", "photo_page": "https://pokemonkorea.co.kr/M7_tournament"}
+      ]
+    }
+  ]
+}
