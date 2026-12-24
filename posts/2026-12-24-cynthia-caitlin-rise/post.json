@@ -1,0 +1,67 @@
+{
+  "slug": "2026-12-24-cynthia-caitlin-rise",
+  "rank": 2,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준, 12월 20일 거래까지",
+  "links": [
+    "https://pokeka.xyz/jp/en/card/1biamgau4l21t",
+    "https://pokeka.xyz/jp/en/card/169ck0fixc9oq"
+  ],
+  "caption": "트레이너 카드도 달린다\n시세: POKEKA (pokeka.xyz) 기준, 12월 20일 거래까지\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #난천 #샤미드 #PSA10",
+  "threads": "트레이너 카드도 달린다\n시세: POKEKA (pokeka.xyz) 기준, 12월 20일 거래까지",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "일본판 SR · PSA 10",
+      "title": "난천&카틀레야\n일주일 새\n[[25% 넘게]] 상승",
+      "art": {
+        "main": "chart_up",
+        "side": "slab",
+        "accent": "sparkles"
+      }
+    },
+    {
+      "type": "number",
+      "title": "거래도\n[[3배 넘게]] 증가",
+      "photo_page": "https://pokeka.xyz/jp/en/card/1biamgau4l21t",
+      "label": "난천&카틀레야 일주일 거래 (지난주 12건)",
+      "number": "41건",
+      "icon": "fire"
+    },
+    {
+      "type": "list",
+      "title": "같이 [[오른]]\n일본판 PSA 10",
+      "rows": [
+        {
+          "icon": "chart_up",
+          "title": "샤미드",
+          "desc": "VMAX 클라이맥스 189번 · 25~50% 상승",
+          "photo_page": "https://pokeka.xyz/jp/en/card/169ck0fixc9oq"
+        },
+        {
+          "icon": "chart_up",
+          "title": "리피아 V",
+          "desc": "이브이 히어로즈 SR · 25~50% 상승",
+          "photo_page": "https://pokeka.xyz/jp/en/card/1did82n94tqe4"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "반대로 [[내린]]\n일본판 PSA 10",
+      "rows": [
+        {
+          "icon": "chart_down",
+          "title": "메가레쿠쟈 ex",
+          "desc": "m6 095 SR · 25~50% 하락",
+          "photo_page": "https://pokeka.xyz/jp/en/card/icfp9g3oxvmi"
+        },
+        {
+          "icon": "chart_down",
+          "title": "님피아 ex SAR",
+          "desc": "30th CELEBRATION · 25~50% 하락",
+          "photo_page": "https://pokeka.xyz/jp/en/card/au00xqzgkbrv"
+        }
+      ]
+    }
+  ]
+}
