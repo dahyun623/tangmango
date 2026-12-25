@@ -1,0 +1,38 @@
+{
+  "slug": "2026-12-25-kream-mew-30th-record",
+  "rank": 2,
+  "sources": "출처: 아시아경제, 데일리굿뉴스 (12월 24일) · 크림 2026 하반기 리포트",
+  "links": [
+    "https://www.asiae.co.kr/article/2026122408251886808",
+    "https://www.goodnews1.com/news/articleView.html?idxno=467943"
+  ],
+  "caption": "뮤 몸값 ㄷㄷ\n출처: 아시아경제, 데일리굿뉴스 (12월 24일) · 크림 2026 하반기 리포트\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬30주년 #크림 #포켓몬카드시세",
+  "threads": "뮤 몸값 ㄷㄷ\n출처: 아시아경제, 데일리굿뉴스 (12월 24일) · 크림 2026 하반기 리포트",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "크림 2026 하반기 리포트",
+      "title": "뮤 레드 30주년 카드\n최고 [[580만원]] 거래",
+      "art": {
+        "main": "money_bag",
+        "side": "slab",
+        "accent": "sparkles"
+      }
+    },
+    {
+      "type": "number",
+      "title": "30주년 기념팩\n발매가 [[약 2.5배]]",
+      "photo_page": "https://www.asiae.co.kr/article/2026122408251886808",
+      "label": "1상자 · 발매 직후 크림 최고 거래가",
+      "number": "24.8만원"
+    },
+    {
+      "type": "number",
+      "title": "포켓몬 카드 거래액\n[[35배]] 증가",
+      "photo_page": "https://www.goodnews1.com/news/articleView.html?idxno=467943",
+      "label": "크림 · 2026 상반기, 전년 반기 대비",
+      "number": "35배",
+      "icon": "chart_up"
+    }
+  ]
+}
