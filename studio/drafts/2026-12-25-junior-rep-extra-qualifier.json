@@ -1,0 +1,39 @@
+{
+  "slug": "2026-12-25-junior-rep-extra-qualifier",
+  "rank": 1,
+  "sources": "출처: 포켓몬코리아 공식 공지 (12월 23일)",
+  "links": [
+    "https://pokemonkorea.co.kr/news/2/21605"
+  ],
+  "photo_credit": "사진: 포켓몬코리아",
+  "caption": "주니어 선수들 주말 출동각\n출처: 포켓몬코리아 공식 공지 (12월 23일)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드대회 #포켓몬카드샵 #카드샵대항전",
+  "threads": "주니어 선수들 주말 출동각\n출처: 포켓몬코리아 공식 공지 (12월 23일)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "2027 포켓몬 카드샵 대항전 · 참가비 무료",
+      "title": "[[주니어 대표]] 추가 선발\n12월 26~27일",
+      "art": {"main": "trophy", "side": "store", "accent": "sparkles"}
+    },
+    {
+      "type": "list",
+      "title": "포켓몬 카드샵\n[[12곳]]",
+      "photo_page": "https://pokemonkorea.co.kr/news/2/21605",
+      "rows": [
+        {"icon": "calendar", "title": "12월 26일(토) 14시", "desc": "원주·대구·천안·구리", "photo_page": "https://pokemonkorea.co.kr/news/2/21605"},
+        {"icon": "clock", "title": "12월 26일(토) 오후", "desc": "인천 14:30 · 대전·일산 15:00\n역삼 17:00", "photo_page": "https://pokemonkorea.co.kr/news/2/21605"},
+        {"icon": "calendar", "title": "12월 27일(일) 14시", "desc": "광주·울산·목동·강릉", "photo_page": "https://pokemonkorea.co.kr/news/2/21605"}
+      ]
+    },
+    {
+      "type": "list",
+      "title": "[[현장 접수]]\n최대 64명",
+      "photo_page": "https://pokemonkorea.co.kr/news/2/21605",
+      "rows": [
+        {"icon": "receipt", "title": "덱 레시피 인쇄 제출", "desc": "현장 양식·인쇄 지원 없음", "photo_page": "https://pokemonkorea.co.kr/news/2/21605"},
+        {"icon": "check", "title": "60장 덱 · 실드 필수", "desc": "대전 아이템·여분 실드 지참", "photo_page": "https://pokemonkorea.co.kr/news/2/21605"},
+        {"icon": "trophy", "title": "스위스 라운드", "desc": "25분 단판 · 최종 순위로 선발", "photo_page": "https://pokemonkorea.co.kr/news/2/21605"}
+      ]
+    }
+  ]
+}
