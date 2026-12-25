@@ -1,0 +1,43 @@
+{
+  "slug": "2026-12-25-mega-absol-sar-rise",
+  "rank": 3,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준, 12월 19일 거래까지",
+  "links": [
+    "https://pokeka.xyz/jp/en/card/12tvzp03a0fah",
+    "https://pokeka.xyz/jp/en/card/rhc1j3ct74p0"
+  ],
+  "caption": "앱솔 팬들 웃는 중\n시세: POKEKA (pokeka.xyz) 기준, 12월 19일 거래까지\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #메가앱솔 #메가브레이브 #PSA10",
+  "threads": "앱솔 팬들 웃는 중\n시세: POKEKA (pokeka.xyz) 기준, 12월 19일 거래까지",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "메가브레이브 SAR · 일본판 PSA 10",
+      "title": "메가앱솔 ex\n일주일 새 [[25~50%]] 상승",
+      "art": {"main": "chart_up", "side": "slab", "accent": "sparkles"}
+    },
+    {
+      "type": "number",
+      "title": "거래도\n[[27건]]으로 증가",
+      "photo_page": "https://pokeka.xyz/jp/en/card/12tvzp03a0fah",
+      "label": "메가앱솔 ex SAR 일주일 거래 (지난주 16건)",
+      "number": "27건",
+      "icon": "fire"
+    },
+    {
+      "type": "list",
+      "title": "같이 [[오른]]\nPSA 10",
+      "rows": [
+        {"icon": "chart_up", "title": "블래키 V", "desc": "일본판 VMAX 클라이맥스 · 25~50% 상승", "photo_page": "https://pokeka.xyz/jp/en/card/rhc1j3ct74p0"},
+        {"icon": "chart_up", "title": "메가팬텀 ex", "desc": "영문판 Ascended Heroes · 25~50% 상승", "photo_page": "https://pokeka.xyz/en/en/card/115vjxbdz42ym"}
+      ]
+    },
+    {
+      "type": "list",
+      "title": "반대로 [[내린]]\nPSA 10",
+      "rows": [
+        {"icon": "chart_down", "title": "피카츄 VMAX", "desc": "일본판 25주년 골든박스 · 25~50% 하락", "photo_page": "https://pokeka.xyz/jp/en/card/3mkw301yj1ke1"},
+        {"icon": "chart_down", "title": "후딘 EX", "desc": "영문판 Fates Collide 125 · 25~50% 하락", "photo_page": "https://pokeka.xyz/en/en/card/1gztaky2kc0at"}
+      ]
+    }
+  ]
+}
