@@ -1,0 +1,68 @@
+{
+  "slug": "2026-12-26-busan-card-theft-ruling",
+  "rank": 1,
+  "sources": "출처: 서울신문, 한국경제TV (12월 25일)",
+  "links": [
+    "https://www.seoul.co.kr/news/society/law/2026/12/25/20261225500033",
+    "https://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202612250013"
+  ],
+  "caption": "카드는 다 돌아왔다니 다행\n출처: 서울신문, 한국경제TV (12월 25일)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬팝업스토어 #포켓몬카드절도",
+  "threads": "카드는 다 돌아왔다니 다행\n출처: 서울신문, 한국경제TV (12월 25일)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "부산지법 · 12월 25일 보도",
+      "title": "[[4천만원어치]] 카드 절도\n알바생 2명 집행유예",
+      "art": {
+        "main": "package",
+        "side": "warning",
+        "accent": "sparkles"
+      }
+    },
+    {
+      "type": "number",
+      "title": "팝업스토어로 갈\n[[카드 상자]] 반출",
+      "photo_page": "https://www.seoul.co.kr/news/society/law/2026/12/25/20261225500033",
+      "label": "840장 · 시가 4,080만원 · 7월 13일 부산",
+      "number": "28박스"
+    },
+    {
+      "type": "list",
+      "title": "상·하차 알바 중\n[[범행]]",
+      "rows": [
+        {
+          "icon": "package",
+          "title": "손수레로 지하 2층 이동",
+          "desc": "작업하던 건물 안에서 상자 옮김",
+          "photo_page": "https://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202612250013"
+        },
+        {
+          "icon": "truck",
+          "title": "미리 빌린 승용차로 반출",
+          "desc": "차에 몰래 싣고 달아남",
+          "photo_page": "https://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202612250013"
+        },
+        {
+          "icon": "phone",
+          "title": "중고 거래 판매 공모",
+          "desc": "중고 거래 사이트에 팔기로 계획",
+          "photo_page": "https://www.seoul.co.kr/news/society/law/2026/12/25/20261225500033"
+        }
+      ]
+    },
+    {
+      "type": "bullets",
+      "title": "징역 6개월\n[[집행유예 2년]]",
+      "photo_page": "https://www.seoul.co.kr/news/society/law/2026/12/25/20261225500033",
+      "art": {
+        "main": "receipt",
+        "badge": "prohibited"
+      },
+      "bullets": [
+        "특수절도 · 두 사람 모두 같은 형",
+        "사회봉사 80시간",
+        "범행 인정·피해품 전부 반환 참작"
+      ]
+    }
+  ]
+}
