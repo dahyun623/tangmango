@@ -1,0 +1,42 @@
+{
+  "slug": "2026-12-26-erika-invitation-volume",
+  "rank": 2,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준, 12월 19일 거래까지",
+  "links": [
+    "https://pokeka.xyz/jp/en/card/1mo5gkwqnj8vp",
+    "https://pokeka.xyz/jp/en/card/sikhi6butmrl"
+  ],
+  "caption": "151 에리카 아직도 뜨겁네\n시세: POKEKA (pokeka.xyz) 기준, 12월 19일 거래까지\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #에리카의초대 #포켓몬카드151 #PSA10",
+  "threads": "151 에리카 아직도 뜨겁네\n시세: POKEKA (pokeka.xyz) 기준, 12월 19일 거래까지",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "포켓몬 카드 151 SAR · 일본판 PSA 10",
+      "title": "에리카의 초대\n일주일 거래 [[4배]]",
+      "art": {"main": "fire", "side": "slab", "accent": "sparkles"}
+    },
+    {
+      "type": "number",
+      "title": "일주일 PSA 10\n[[거래 건수]]",
+      "photo_page": "https://pokeka.xyz/jp/en/card/1mo5gkwqnj8vp",
+      "label": "12월 19일까지 · 지난주 15건",
+      "number": "62건"
+    },
+    {
+      "type": "number",
+      "title": "거래 중간값도\n[[상승]]",
+      "photo_page": "https://pokeka.xyz/jp/en/card/1mo5gkwqnj8vp",
+      "label": "PSA 10 · 지난주 대비",
+      "number": "25~50%"
+    },
+    {
+      "type": "list",
+      "title": "이번 주 움직인\n[[일본판 PSA 10]]",
+      "rows": [
+        {"icon": "chart_up", "title": "레쿠쟈 GX", "desc": "GX 울트라샤이니 SR · 25~50% 상승", "photo_page": "https://pokeka.xyz/jp/en/card/sikhi6butmrl"},
+        {"icon": "chart_down", "title": "뮤츠 ex", "desc": "30th CELEBRATION · 25~50% 하락", "photo_page": "https://pokeka.xyz/jp/en/card/au02hvf3wjtz"},
+        {"icon": "chart_down", "title": "메가레쿠쟈 ex", "desc": "스톰에메랄다 SR · 25~50% 하락", "photo_page": "https://pokeka.xyz/jp/en/card/icfp9g3oxvmi"}
+      ]
+    }
+  ]
+}
