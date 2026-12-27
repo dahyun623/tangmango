@@ -1,0 +1,42 @@
+{
+  "slug": "2026-12-27-primal-groudon-ex-rise",
+  "rank": 1,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준 12월 23일 거래까지, PokeInvest 12월 26일 기준",
+  "links": [
+    "https://pokeka.xyz/en/en/card/1c5jko3gujyhj",
+    "https://www.pokeinvest.io/card/ancient-origins/primal-groudon-ex-97"
+  ],
+  "caption": "원시그란돈 다시 꿈틀\n시세: POKEKA (pokeka.xyz) 기준 12월 23일 거래까지, PokeInvest 12월 26일 기준\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #원시그란돈 #그란돈 #PSA10",
+  "threads": "원시그란돈 다시 꿈틀\n시세: POKEKA (pokeka.xyz) 기준 12월 23일 거래까지, PokeInvest 12월 26일 기준",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "영문판 PSA 10 · 2015 Ancient Origins",
+      "title": "[[원시그란돈 EX]]\n일주일 새 25~50% 상승",
+      "art": {"main": "chart_up", "side": "slab", "accent": "sparkles"}
+    },
+    {
+      "type": "number",
+      "title": "PSA 10\n[[일주일 거래]]",
+      "photo_page": "https://pokeka.xyz/en/en/card/1c5jko3gujyhj",
+      "label": "12월 23일까지 · 지난주 5건",
+      "number": "9건"
+    },
+    {
+      "type": "number",
+      "title": "PSA 10\n[[거래 중간값]]",
+      "photo_page": "https://www.pokeinvest.io/card/ancient-origins/primal-groudon-ex-97",
+      "label": "12월 13~26일 거래 10건 기준",
+      "number": "4,126달러"
+    },
+    {
+      "type": "list",
+      "title": "이번 주 움직인\n[[영문판 PSA 10]]",
+      "rows": [
+        {"icon": "chart_up", "title": "릴리에의 삐삐 ex", "desc": "Journey Together 173 · 25~50% 상승", "photo_page": "https://pokeka.xyz/en/en/card/w2imz4i56v72"},
+        {"icon": "chart_up", "title": "부스터 ex", "desc": "Prismatic Evolutions 014 · 0~25% 상승", "photo_page": "https://pokeka.xyz/en/en/card/3jwqrdbb2b7em"},
+        {"icon": "chart_down", "title": "메가루카리오 ex", "desc": "Mega Evolution 188 · 0~25% 하락", "photo_page": "https://pokeka.xyz/en/en/card/s0fktvkvcjv7"}
+      ]
+    }
+  ]
+}
