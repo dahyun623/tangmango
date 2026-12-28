@@ -4,7 +4,7 @@ name: 릴스 게시
 on:
   workflow_dispatch:
     inputs:
-      no:
+      "no":  # 따옴표가 없으면 YAML이 "아니오"로 읽는다
         description: "영상 번호 (예: 01)"
         required: true
       dry:
