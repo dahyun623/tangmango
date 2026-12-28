@@ -1,0 +1,36 @@
+name: 릴스 게시
+
+# 먼데이 앱에서 누른 쇼츠를 인스타그램 릴스로 올린다. PC가 영상을 'reels' 릴리스에 넣고 부른다.
+on:
+  workflow_dispatch:
+    inputs:
+      no:
+        description: "영상 번호 (예: 01)"
+        required: true
+      dry:
+        description: "시험만 (게시하지 않음)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: reels
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: 인스타그램 릴스 게시
+        env:
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          NO: ${{ inputs.no }}
+          DRY: ${{ inputs.dry }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python3 publisher/reel.py
