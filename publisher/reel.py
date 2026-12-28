@@ -18,7 +18,6 @@ import urllib.request
 import meta_api as api
 
 TAG = "reels"
-RUPLOAD = "https://rupload.facebook.com/ig-api-upload/" + api.FB_GRAPH.rsplit("/", 1)[1]
 TMP = pathlib.Path(tempfile.mkdtemp())
 
 
@@ -43,20 +42,22 @@ def push(name, data):
     gh("upload", TAG, str(TMP / name), "--clobber")
 
 
-def send(box, token, video):
-    """영상 파일을 인스타그램 서버로 보낸다."""
-    size = video.stat().st_size
-    with open(video, "rb") as f:
-        req = urllib.request.Request(f"{RUPLOAD}/{box}", data=f, method="POST", headers={
-            "Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size),
-            "Content-Length": str(size), "Content-Type": "application/octet-stream"})
-        try:
-            with urllib.request.urlopen(req, timeout=600) as r:
-                res = json.loads(r.read().decode() or "{}")
-        except urllib.error.HTTPError as e:
-            raise api.ApiError(f"영상 보내기 실패 HTTP {e.code}: {e.read().decode(errors='replace')[:300]}") from None
-    if not res.get("success"):
-        raise api.ApiError(f"영상 보내기 실패: {str(res)[:300]}")
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a):
+        return None
+
+
+def address(name):
+    """인스타그램이 영상을 가져갈 공개 주소. 깃허브 주소는 한 번 옮겨 가므로, 옮겨 간 곳을 바로 알려 준다.
+    파일을 직접 보내는 방법(rupload)은 30초 남짓에 끊겨서 쓰지 않는다(2026-12-28에 확인)."""
+    url = f"https://github.com/{os.environ['REPO']}/releases/download/{TAG}/{name}"
+    try:
+        urllib.request.build_opener(NoRedirect).open(urllib.request.Request(url, method="HEAD"), timeout=60)
+    except urllib.error.HTTPError as e:
+        if e.code in (301, 302, 303, 307, 308) and e.headers.get("Location", "").startswith("https://"):
+            return e.headers["Location"]
+        raise api.ApiError(f"영상 주소를 열 수 없음 HTTP {e.code}") from None
+    return url
 
 
 def main():
@@ -76,12 +77,11 @@ def main():
         if not {f"{no}.mp4", f"{no}.json"} <= have:
             raise api.ApiError("영상이나 글이 없어요")
         meta = json.loads(pull(f"{no}.json").read_text(encoding="utf-8"))
-        video = pull(f"{no}.mp4")
-        params = {"media_type": "REELS", "upload_type": "resumable", "caption": meta["caption"], "access_token": token}
+        params = {"media_type": "REELS", "video_url": address(f"{no}.mp4"), "share_to_feed": "true",
+                  "caption": meta["caption"], "access_token": token}
         if meta.get("ai"):
             params["is_ai_generated"] = "true"
         box = api.post(f"{api.FB_GRAPH}/{user}/media", **params)["id"]
-        send(box, token, video)
         api.ig_wait_ready(box, token, tries=60, delay=10)
         if os.environ.get("DRY") == "true":
             return print("시험 통과: 인스타그램이 영상을 받았어요. 게시는 하지 않았어요")
