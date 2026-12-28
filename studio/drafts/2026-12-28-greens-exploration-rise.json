@@ -1,0 +1,42 @@
+{
+  "slug": "2026-12-28-greens-exploration-rise",
+  "rank": 1,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준 12월 24일 거래까지, PokeInvest 12월 28일 기준",
+  "links": [
+    "https://pokeka.xyz/jp/en/card/1dtxdue27t8lz",
+    "https://www.pokeinvest.io/card/japanese-tag-all-stars/greens-exploration-196"
+  ],
+  "caption": "블루 카드 다시 들썩\n시세: POKEKA (pokeka.xyz) 기준 12월 24일 거래까지, PokeInvest 12월 28일 기준\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #블루의탐색 #태그올스타즈 #PSA10",
+  "threads": "블루 카드 다시 들썩\n시세: POKEKA (pokeka.xyz) 기준 12월 24일 거래까지, PokeInvest 12월 28일 기준",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "태그 올스타즈 SR · 일본판 PSA 10",
+      "title": "[[블루의 탐색]]\n거래 2배\n25~50% 상승",
+      "art": {"main": "chart_up", "side": "slab", "accent": "sparkles"}
+    },
+    {
+      "type": "number",
+      "title": "PSA 10\n[[일주일 거래]]",
+      "photo_page": "https://pokeka.xyz/jp/en/card/1dtxdue27t8lz",
+      "label": "12월 24일까지 · 지난주 16건",
+      "number": "32건"
+    },
+    {
+      "type": "number",
+      "title": "PSA 10\n[[최근 거래가]]",
+      "photo_page": "https://www.pokeinvest.io/card/japanese-tag-all-stars/greens-exploration-196",
+      "label": "12월 24일 거래 · 90일 중간값 830달러",
+      "number": "795달러"
+    },
+    {
+      "type": "list",
+      "title": "이번 주 움직인\n[[일본판 PSA 10]]",
+      "rows": [
+        {"icon": "chart_up", "title": "마리", "desc": "프로모 140/S-P · 25~50% 상승", "photo_page": "https://pokeka.xyz/jp/en/card/o7p5tmr59ttb"},
+        {"icon": "chart_up", "title": "리피아 V", "desc": "이브이 히어로즈 071 · 25~50% 상승", "photo_page": "https://pokeka.xyz/jp/en/card/1did82n94tqe4"},
+        {"icon": "fire", "title": "쥬피썬더 ex", "desc": "테라스탈 페스타 ex 209 · 3일 74건 거래", "photo_page": "https://pokeka.xyz/jp/en/card/3knfwy8f4d4e2"}
+      ]
+    }
+  ]
+}
