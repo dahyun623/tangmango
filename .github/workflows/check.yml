@@ -20,4 +20,12 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
         run: python3 publisher/check.py
+      - name: 글별 조회수 보기 (읽기만)
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+        run: python3 publisher/stats.py
 # 마지막 확인: 2026-12-21 (비즈니스 포트폴리오 제한 알림 뒤)
