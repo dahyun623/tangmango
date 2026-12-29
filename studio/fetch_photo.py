@@ -10,8 +10,6 @@ Usage:  python3 studio/fetch_photo.py studio/drafts/<slug>.json
 - 같은 이름의 사진(jpg|jpeg|png|webp)이 이미 있으면 (직접 넣은 사진) 그 자리는 건드리지 않는다.
 - 페이지마다
   og:image → twitter:image → JSON-LD image → <link rel="image_src"> → 본문 <img> 순서로 후보를 모은다.
-- 신문사·언론사 기사 페이지의 사진은 쓰지 않는다 (다현 결정, 2026-12-29). 페이지가 스스로
-  뉴스 기사라고 밝힌 표시로 알아본다. 표지는 다음 links 로 넘어간다.
 - 너무 작거나, 너무 길쭉하거나, 로고·아이콘처럼 보이거나, 한 가지 색뿐인 그림은 건너뛴다.
 - 처음 나온 쓸 만한 사진을 JPEG 로 저장하고, 그 사진을 가져온 사이트 이름으로
   같은 이름의 .txt (예: "사진: 인벤글로벌") 를 쓴다. 원고에 photo_credit 이 있으면
@@ -200,20 +198,6 @@ def candidates(page_url, html_text, rendered=()):
     return out, site
 
 
-def is_news(html_text):
-    """신문사·언론사 기사 페이지인가: JSON-LD 의 NewsArticle 표시, 없으면 기사 형식 + "무단 전재" 문구."""
-    p = PageParser()
-    try:
-        p.feed(html_text)
-        p.close()
-    except Exception:
-        pass
-    types = re.findall(r'"@type"\s*:\s*(\[[^\]]*\]|"[^"]*")', " ".join(p.ld_json))
-    if any("NewsArticle" in t or "NewsMediaOrganization" in t for t in types):
-        return True
-    return p.meta.get("og:type", "").lower() == "article" and bool(re.search(r"무단\s*전재", html_text))
-
-
 # ---------------------------------------------------------------- fetching
 
 class Plain:
@@ -381,17 +365,12 @@ def already_there(stem):
     return any((PHOTOS / f"{stem}.{e}").exists() for e in EXTS)
 
 
-def photo_from(fetcher, link, news):
-    """페이지 하나에서 쓸 만한 사진 하나: (이미지, 사진 주소, 페이지 주소, 사이트 이름) 또는 None.
-    기사 페이지면 news 에 주소를 적어 두고 None."""
+def photo_from(fetcher, link):
+    """페이지 하나에서 쓸 만한 사진 하나: (이미지, 사진 주소, 페이지 주소, 사이트 이름) 또는 None."""
     try:
         page_url, text, rendered = fetcher.page(link)
     except Exception as e:
         print(f"  [{fetcher.name}] 못 열었어요: {link} ({e})")
-        return None
-    if is_news(text):
-        print(f"  [{fetcher.name}] 신문사 기사라서 사진을 안 써요: {link}")
-        news.add(link)
         return None
     cands, site = candidates(page_url, text, rendered)
     print(f"  [{fetcher.name}] {link} → 후보 {len(cands)}개")
@@ -411,18 +390,16 @@ def photo_from(fetcher, link, news):
     return None
 
 
-def fill(fetcher, todo, spec, news):
+def fill(fetcher, todo, spec):
     """자리마다 사진을 찾아 저장하고, 못 채운 자리를 돌려준다. 같은 페이지는 한 번만 연다."""
     opened, missing = {}, []
     for stem, links in todo:
         found = None
         for link in links:
-            if link in news:
-                continue
             if link not in opened:
                 if time_left() <= 5:
                     break
-                opened[link] = photo_from(fetcher, link, news)
+                opened[link] = photo_from(fetcher, link)
             found = opened[link]
             if found:
                 break
@@ -468,9 +445,9 @@ def main():
         print("새로 가져올 사진이 없어요")
         return
 
-    total, news = len(todo), set()
-    todo = fill(Plain(), todo, spec, news)
-    if any(link not in news for _, links in todo for link in links) and time_left() > 20:
+    total = len(todo)
+    todo = fill(Plain(), todo, spec)
+    if todo and time_left() > 20:
         try:
             from playwright.sync_api import sync_playwright
         except ImportError:
@@ -481,7 +458,7 @@ def main():
                 browser = None
                 try:
                     browser = Browser(pw)
-                    todo = fill(browser, todo, spec, news)
+                    todo = fill(browser, todo, spec)
                 except Exception as e:
                     print(f"브라우저로 찾다가 멈췄어요: {e}")
                 finally:
