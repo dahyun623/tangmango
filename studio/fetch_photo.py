@@ -1,16 +1,21 @@
-"""표지 사진 가져오기: 원고의 원문 주소(links)에서 대표 사진 한 장을 찾아 studio/photos/<slug>.jpg 로 저장한다.
+"""카드뉴스 사진 가져오기: 원고에 적힌 페이지마다 대표 사진 한 장을 찾아 studio/photos/ 에 저장한다.
 
 Usage:  python3 studio/fetch_photo.py studio/drafts/<slug>.json
 
 규칙은 studio/PHOTO_HOOK.md 를 따른다.
-- studio/photos/<slug>.jpg|jpeg|png|webp 가 이미 있으면 (직접 넣은 사진) 아무것도 하지 않는다.
-- links 를 앞에서부터 (첫 번째가 가장 중요한 원문) 차례로 열어
+- 표지: links 를 앞에서부터 (첫 번째가 가장 중요한 원문) 차례로 열어 → <slug>.jpg
+- 장마다: slides[i].photo_page → <slug>-<NN>.jpg (NN 은 표지를 01로 센 장 번호)
+- list 장의 줄마다: slides[i].rows[r].photo_page → <slug>-<NN>-<r>.jpg (r 은 1부터)
+  한 목록에서 여러 줄이 같은 페이지를 가리키면 그 줄들은 건너뛴다 (아이콘으로 그려진다)
+- 같은 이름의 사진(jpg|jpeg|png|webp)이 이미 있으면 (직접 넣은 사진) 그 자리는 건드리지 않는다.
+- 페이지마다
   og:image → twitter:image → JSON-LD image → <link rel="image_src"> → 본문 <img> 순서로 후보를 모은다.
 - 너무 작거나, 너무 길쭉하거나, 로고·아이콘처럼 보이거나, 한 가지 색뿐인 그림은 건너뛴다.
-- 처음 나온 쓸 만한 사진을 JPEG 로 저장한다. 원고에 photo_credit 이 없으면
-  그 사진을 가져온 사이트 이름으로 studio/photos/<slug>.txt (예: "사진: 인벤글로벌") 를 쓴다.
+- 처음 나온 쓸 만한 사진을 JPEG 로 저장하고, 그 사진을 가져온 사이트 이름으로
+  같은 이름의 .txt (예: "사진: 인벤글로벌") 를 쓴다. 원고에 photo_credit 이 있으면
+  표지와, 표지 원문과 같은 사이트의 사진에는 .txt 를 쓰지 않는다 (photo_credit 이 들어간다).
 - 일반 요청으로 못 구하면 (403, 자바스크립트로 그리는 페이지) Playwright(크롬)로 한 번 더 열어 본다.
-- 끝까지 못 구하면 아무것도 저장하지 않고 정상 종료한다. 카드뉴스는 아이콘 표지로 만들어진다.
+- 못 구한 자리는 저장하지 않고 넘어간다. 그 자리는 아이콘으로 그려진다.
 - 토큰·비밀값은 쓰지 않는다. 파이썬 기본 라이브러리 + pillow (+ 있으면 playwright) 만 쓴다.
 """
 import html
@@ -32,7 +37,7 @@ EXTS = ("jpg", "jpeg", "png", "webp")
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 TIMEOUT = 15            # 요청 하나당 초
-BUDGET = 120            # 전체 시간 한도 (초)
+BUDGET = 240            # 전체 시간 한도 (초)
 MAX_HTML = 4_000_000    # 페이지는 앞부분 4MB 만 읽는다
 MAX_IMAGE = 20_000_000  # 사진 하나 최대 20MB
 MAX_IMGS_PER_PAGE = 12  # 본문 <img> 는 앞에서 12개까지만 본다
@@ -318,10 +323,10 @@ def usable(data):
     return im, None
 
 
-def save(im, slug):
+def save(im, stem):
     PHOTOS.mkdir(parents=True, exist_ok=True)
     im.thumbnail((2000, 2000))
-    out = PHOTOS / f"{slug}.jpg"
+    out = PHOTOS / f"{stem}.jpg"
     tmp = out.with_suffix(".jpg.part")
     im.save(tmp, "JPEG", quality=90, optimize=True)
     tmp.replace(out)
@@ -338,52 +343,111 @@ def credit_name(site, page_url):
 
 # ---------------------------------------------------------------- main
 
-def try_links(fetcher, links):
-    for link in links:
-        if time_left() <= 5:
-            print("시간이 다 돼서 그만 찾아요")
+def web_links(urls):
+    return [u.strip() for u in urls or [] if isinstance(u, str) and u.strip().startswith(("http://", "https://"))]
+
+
+def places(spec):
+    """사진이 들어갈 자리: [(파일 이름, 열어 볼 주소들)]. 장 번호는 render.py 와 똑같이 센다."""
+    slug = spec["slug"]
+    out = [(slug, web_links(spec.get("links")))]
+    slides = [s for s in spec.get("slides") or [] if s.get("type") != "closing"]
+    for n, slide in enumerate(slides, 1):
+        out.append((f"{slug}-{n:02d}", web_links([slide.get("photo_page")])))
+        rows = [web_links([row.get("photo_page")]) for row in slide.get("rows") or []]
+        for r, links in enumerate(rows, 1):
+            if rows.count(links) == 1:  # 줄마다 똑같은 사진이 반복되느니 아이콘이 낫다
+                out.append((f"{slug}-{n:02d}-{r}", links))
+    return [(stem, links) for stem, links in out if links]
+
+
+def already_there(stem):
+    return any((PHOTOS / f"{stem}.{e}").exists() for e in EXTS)
+
+
+def photo_from(fetcher, link):
+    """페이지 하나에서 쓸 만한 사진 하나: (이미지, 사진 주소, 페이지 주소, 사이트 이름) 또는 None."""
+    try:
+        page_url, text, rendered = fetcher.page(link)
+    except Exception as e:
+        print(f"  [{fetcher.name}] 못 열었어요: {link} ({e})")
+        return None
+    cands, site = candidates(page_url, text, rendered)
+    print(f"  [{fetcher.name}] {link} → 후보 {len(cands)}개")
+    for url in cands:
+        if time_left() <= 3:
             return None
         try:
-            page_url, text, rendered = fetcher.page(link)
+            data = fetcher.image(url, page_url)
         except Exception as e:
-            print(f"  [{fetcher.name}] 못 열었어요: {link} ({e})")
+            print(f"    건너뜀: {url} (받기 실패: {e})")
             continue
-        cands, site = candidates(page_url, text, rendered)
-        print(f"  [{fetcher.name}] {link} → 후보 {len(cands)}개")
-        for url in cands:
-            if time_left() <= 3:
-                return None
-            try:
-                data = fetcher.image(url, page_url)
-            except Exception as e:
-                print(f"    건너뜀: {url} (받기 실패: {e})")
-                continue
-            im, why = usable(data)
-            if im is None:
-                print(f"    건너뜀: {url} ({why})")
-                continue
-            return im, url, page_url, site
+        im, why = usable(data)
+        if im is None:
+            print(f"    건너뜀: {url} ({why})")
+            continue
+        return im, url, page_url, site
     return None
+
+
+def fill(fetcher, todo, spec):
+    """자리마다 사진을 찾아 저장하고, 못 채운 자리를 돌려준다. 같은 페이지는 한 번만 연다."""
+    opened, missing = {}, []
+    for stem, links in todo:
+        found = None
+        for link in links:
+            if link not in opened:
+                if time_left() <= 5:
+                    break
+                opened[link] = photo_from(fetcher, link)
+            found = opened[link]
+            if found:
+                break
+        if found:
+            keep(stem, found, spec)
+        else:
+            missing.append((stem, links))
+    return missing
+
+
+def keep(stem, found, spec):
+    im, img_url, page_url, site = found
+    out = save(im, stem)
+    print(f"사진 저장: {out.relative_to(ROOT.parent)} ({im.size[0]}x{im.size[1]}) ← {img_url}")
+    if (PHOTOS / f"{stem}.txt").exists():  # 직접 적어 둔 출처 문구
+        return
+    if spec.get("photo_credit"):
+        cover_hosts = {host(u) for u in web_links(spec.get("links"))[:1]}
+        if stem == spec["slug"] or host(page_url) in cover_hosts:
+            return
+    name = credit_name(site, page_url)
+    if name:
+        (PHOTOS / f"{stem}.txt").write_text(f"사진: {name}\n", encoding="utf-8")
+        print(f"출처 문구: 사진: {name}")
+
+
+def host(url):
+    return re.sub(r"^www\.", "", (urllib.parse.urlparse(url).hostname or "").lower())
 
 
 def main():
     if len(sys.argv) < 2:
         raise SystemExit("Usage: python3 studio/fetch_photo.py studio/drafts/<slug>.json")
     spec = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
-    slug = spec["slug"]
 
-    existing = next((PHOTOS / f"{slug}.{e}" for e in EXTS if (PHOTOS / f"{slug}.{e}").exists()), None)
-    if existing:
-        print(f"이미 사진이 있어요: {existing.relative_to(ROOT.parent)} (그대로 써요)")
+    todo = []
+    for stem, links in places(spec):
+        if already_there(stem):
+            print(f"이미 사진이 있어요: {stem} (그대로 써요)")
+        else:
+            todo.append((stem, links))
+    if not todo:
+        print("새로 가져올 사진이 없어요")
         return
 
-    links = [u.strip() for u in spec.get("links") or [] if isinstance(u, str) and u.strip().startswith("http")]
-    if not links:
-        print("원고에 원문 주소(links)가 없어서 사진 없이 만들어요")
-        return
-
-    found = try_links(Plain(), links)
-    if not found and time_left() > 20:
+    total = len(todo)
+    todo = fill(Plain(), todo, spec)
+    if todo and time_left() > 20:
         try:
             from playwright.sync_api import sync_playwright
         except ImportError:
@@ -394,32 +458,20 @@ def main():
                 browser = None
                 try:
                     browser = Browser(pw)
-                    found = try_links(browser, links)
+                    todo = fill(browser, todo, spec)
                 except Exception as e:
                     print(f"브라우저로 찾다가 멈췄어요: {e}")
                 finally:
                     if browser:
                         browser.close()
 
-    if not found:
-        print("쓸 만한 사진을 못 찾았어요. 아이콘 표지로 만들어요")
-        return
-
-    im, img_url, page_url, site = found
-    out = save(im, slug)
-    print(f"사진 저장: {out.relative_to(ROOT.parent)} ({im.size[0]}x{im.size[1]}) ← {img_url}")
-
-    if not spec.get("photo_credit"):
-        name = credit_name(site, page_url)
-        if name:
-            (PHOTOS / f"{slug}.txt").write_text(f"사진: {name}\n", encoding="utf-8")
-            print(f"출처 문구: 사진: {name}")
+    print(f"사진 {total - len(todo)}/{total}자리를 채웠어요")
+    if todo:
+        print("아이콘으로 그릴 자리: " + ", ".join(stem for stem, _ in todo))
 
 
 if __name__ == "__main__":
     try:
         main()
-    except SystemExit:
-        raise
     except Exception as e:  # 사진은 없어도 된다: 어떤 오류든 카드뉴스 만들기를 막지 않는다
         print(f"사진을 가져오다 오류가 났어요 (사진 없이 만들어요): {e.__class__.__name__}: {e}")
