@@ -32,7 +32,9 @@ try:
     t, u = api.env("IG_TOKEN"), api.env("IG_USER_ID")
     me = api.get(f"{api.FB_GRAPH}/{u}", fields="followers_count,media_count", access_token=t)
     print("\n인스타 팔로워", me.get("followers_count"), "게시물", me.get("media_count"))
-    rows = api.get(f"{api.FB_GRAPH}/{u}/media", fields="id,caption,timestamp,media_type,media_product_type,like_count,comments_count", limit="50", access_token=t)["data"]
-    show("인스타", rows, api.FB_GRAPH, t, "views,reach,likes,saved,shares", "caption")
+    rows = api.get(f"{api.FB_GRAPH}/{u}/media", fields="id,caption,timestamp,media_product_type,like_count,comments_count,permalink", limit="50", access_token=t)["data"]
+    print(f"[인스타] {len(rows)}개 (조회수는 권한이 없어 못 읽음)")
+    for r in rows:
+        print(r["timestamp"][:16], r.get("media_product_type"), (r.get("caption") or "").split("\n")[0][:32], "좋아요", r.get("like_count"), "댓글", r.get("comments_count"), r.get("permalink"), sep=" | ")
 except (api.ApiError, KeyError) as e:
     print("인스타 목록을 읽지 못함:", e)

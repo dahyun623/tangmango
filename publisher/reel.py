@@ -121,21 +121,26 @@ def main():
         box = json.loads(pull(f"{no}.box.json").read_text())["id"] if f"{no}.box.json" in have else None
         if box:
             state = api.get(f"{api.FB_GRAPH}/{box}", fields="status_code", access_token=token).get("status_code")
-            if state == "PUBLISHED":
-                raise api.ApiError("지난번에 이미 올라간 것 같아요. 인스타그램에서 확인해 주세요")
+            box = state == "PUBLISHED"
         if not {f"{no}.mp4", f"{no}.json"} <= have:
             raise api.ApiError("영상이나 글이 없어요")
         meta = json.loads(pull(f"{no}.json").read_text(encoding="utf-8"))
-        params = {"media_type": "REELS", "video_url": address(f"{no}.mp4"), "share_to_feed": "true",
-                  "caption": meta["caption"], "access_token": token}
-        if meta.get("ai"):
-            params["is_ai_generated"] = "true"
-        box = api.post(f"{api.FB_GRAPH}/{user}/media", **params)["id"]
-        api.ig_wait_ready(box, token, tries=60, delay=10)
-        if os.environ.get("DRY") == "true":
-            return print("시험 통과: 인스타그램이 영상을 받았어요. 게시는 하지 않았어요")
-        push(f"{no}.box.json", {"id": box})
-        media = api.post(f"{api.FB_GRAPH}/{user}/media_publish", creation_id=box, access_token=token)["id"]
+        media = api.ig_find(user, token, meta["caption"])  # 지난번에 오류가 났어도 올라가 있을 수 있다
+        if box and not media:
+            raise api.ApiError("지난번에 이미 올라간 것 같아요. 인스타그램에서 확인해 주세요")
+        if media and os.environ.get("DRY") == "true":
+            return print(f"인스타그램에 이미 올라가 있는 릴스예요: {media}")
+        if not media:
+            params = {"media_type": "REELS", "video_url": address(f"{no}.mp4"), "share_to_feed": "true",
+                      "caption": meta["caption"], "access_token": token}
+            if meta.get("ai"):
+                params["is_ai_generated"] = "true"
+            box = api.post(f"{api.FB_GRAPH}/{user}/media", **params)["id"]
+            api.ig_wait_ready(box, token, tries=60, delay=10)
+            if os.environ.get("DRY") == "true":
+                return print("시험 통과: 인스타그램이 영상을 받았어요. 게시는 하지 않았어요")
+            push(f"{no}.box.json", {"id": box})
+            media = api.ig_media_publish(user, token, box, meta["caption"])
     except (api.ApiError, OSError, KeyError, ValueError) as e:
         print(f"::error::릴스 게시 실패: {e}")
         if os.environ.get("DRY") == "true":

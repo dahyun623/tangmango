@@ -61,7 +61,32 @@ def ig_wait_ready(container_id, token, tries=30, delay=5):
     raise ApiError(f"Instagram 컨테이너 {container_id} 가 제시간에 준비되지 않았어요")
 
 
+def ig_find(ig_user_id, token, caption):
+    """최근 게시물 가운데 글이 똑같은 것의 id. 없으면 None."""
+    same = lambda s: " ".join((s or "").split())
+    rows = get(f"{FB_GRAPH}/{ig_user_id}/media", fields="id,caption", limit="12", access_token=token).get("data", [])
+    return next((r["id"] for r in rows if same(r.get("caption")) == same(caption)), None)
+
+
+def ig_media_publish(ig_user_id, token, container_id, caption):
+    """게시한다. 인스타그램은 막혔다고(403) 답하고도 실제로는 올려 두는 일이 있어서(2026-12-29에 확인), 실패하면 목록을 보고 정한다."""
+    try:
+        return post(f"{FB_GRAPH}/{ig_user_id}/media_publish", creation_id=container_id, access_token=token)["id"]
+    except ApiError as e:
+        for wait in (20, 60):
+            time.sleep(wait)
+            found = ig_find(ig_user_id, token, caption)
+            if found:
+                print(f"인스타그램이 오류로 답했지만 실제로는 올라가 있음: {found} / {e}")
+                return found
+        raise
+
+
 def ig_publish_carousel(ig_user_id, token, image_urls, caption):
+    found = ig_find(ig_user_id, token, caption)
+    if found:  # 같은 글을 두 번 올리지 않는다
+        print(f"인스타그램에 이미 올라가 있어서 다시 올리지 않음: {found}")
+        return found
     children = []
     for url in image_urls:
         res = post(f"{FB_GRAPH}/{ig_user_id}/media", image_url=url, is_carousel_item="true", access_token=token)
@@ -76,8 +101,7 @@ def ig_publish_carousel(ig_user_id, token, image_urls, caption):
         access_token=token,
     )["id"]
     ig_wait_ready(carousel, token)
-    published = post(f"{FB_GRAPH}/{ig_user_id}/media_publish", creation_id=carousel, access_token=token)
-    return published["id"]
+    return ig_media_publish(ig_user_id, token, carousel, caption)
 
 
 # ---------- Threads (graph.threads.net) ----------
