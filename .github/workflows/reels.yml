@@ -9,6 +9,10 @@ on:
       "no":  # 따옴표가 없으면 YAML이 "아니오"로 읽는다
         description: "영상 번호 (예: 01). 비우면 차례가 된 것"
         required: false
+      now:
+        description: "차례를 기다리지 않고 바로 (번호를 적었을 때만)"
+        type: boolean
+        default: false
       dry:
         description: "시험만 (게시하지 않음)"
         type: boolean
@@ -32,6 +36,7 @@ jobs:
           REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
           NO: ${{ inputs.no }}
+          NOW: ${{ inputs.now }}
           DRY: ${{ inputs.dry }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}

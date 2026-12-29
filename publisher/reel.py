@@ -3,7 +3,7 @@
 PC가 'reels' 릴리스에 <번호>.mp4 와 <번호>.json({"caption", "ai"})을 넣어 두면, 매일 밤 9시쯤 먼저 넣은 것부터 하나만 올린다.
 짧은 시간에 여러 개를 올리면 인스타그램이 스팸으로 보고 게시를 막는다(2026-12-29에 겪음). 그래서 하루 하나이고,
 마지막 게시물에서 3시간이 안 지났으면 기다렸다가 올린다. 막히면 바로 다시 하지 않고 다음 날 한 번 더 한다.
-번호(NO)를 주고 부르면 그 영상을 바로 올린다. 손으로 할 때만 쓴다.
+번호(NO)와 NOW=true 를 주고 부르면 그 영상을 바로 올린다. 손으로 할 때만 쓴다.
 끝나면 <번호>.done.json({"id", "url"})을 남기고 영상은 지운다. <번호>.box.json 은 이미 올라갔는지 확인하는 데 쓴다.
 먼데이 앱이 읽는 결과는 릴리스 설명에 JSON으로 적는다: {"done": {번호: 주소}, "fail": {번호: 이유}, "tries": {번호: 횟수}}
 """
@@ -103,6 +103,8 @@ def address(name):
 def main():
     no = os.environ.get("NO", "")
     queued = not no
+    if no and os.environ.get("NOW") != "true" and os.environ.get("DRY") != "true":
+        return print(f"{no}번은 밤 9시쯤 차례대로 올라가요")
     if queued:
         no = next_up()
         if not no:
