@@ -25,6 +25,7 @@ concurrency:
 permissions:
   contents: read
   actions: write
+  checks: read
 
 jobs:
   auto-top:

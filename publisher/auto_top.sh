@@ -39,6 +39,19 @@ print(r["databaseId"], r["status"], r["conclusion"] or "-") if r else print("- -
 )
 echo "1위: $SLUG / 실행 $RUN_ID / 상태 $STATUS $CONCLUSION"
 PENDING=$(gh api "repos/$REPO/actions/runs/$RUN_ID/pending_deployments" --jq 'length' 2>/dev/null || echo 0)
+# 이미 승인했는데 인스타그램이나 스레드가 거절해서(HTTP 4xx) 못 올라갔으면, 못 올라간 곳에만 한 번 더 올린다
+JOB=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --jq '.jobs[]|select(.name=="publish" and .conclusion=="failure")|.id' 2>/dev/null | head -1 || true)
+if [ "$PENDING" = "0" ] && [ -n "$JOB" ]; then
+  WHY=$(gh api "repos/$REPO/check-runs/$JOB/annotations" --jq '.[].message' || true)
+  IG=$(grep -cE '인스타그램 게시 실패: .*HTTP 4[0-9][0-9]' <<<"$WHY" || true)
+  TH=$(grep -cE '스레드 게시 실패: .*HTTP 4[0-9][0-9]' <<<"$WHY" || true)
+  if [ "$IG" = "0" ] && [ "$TH" = "0" ]; then echo "::error::게시에 실패했는데 다시 올려도 되는지 알 수 없어서 그대로 둠"; exit 1; fi
+  ONLY=all; [ "$TH" = "0" ] && ONLY=instagram; [ "$IG" = "0" ] && ONLY=threads
+  echo "못 올라간 곳에 다시 게시: $ONLY"
+  if [ "${DRY_RUN:-false}" = "true" ]; then echo "시험 실행이라 게시는 하지 않음"; exit 0; fi
+  SHA=$(git rev-parse HEAD) python3 publisher/publish.py "posts/$SLUG" "$ONLY"
+  exit 0
+fi
 if [ "$PENDING" = "0" ]; then
   echo "승인 대기가 아니라(이미 승인·거절됨) 그대로 둠"
   exit 0

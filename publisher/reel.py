@@ -1,9 +1,13 @@
 """탕망고 쇼츠를 인스타그램 릴스로 올린다. 같은 번호는 두 번 올리지 않는다.
 
-PC가 'reels' 릴리스에 <번호>.mp4 와 <번호>.json({"caption", "ai"})을 넣고 이 작업을 부른다.
-끝나면 <번호>.done.json({"id", "url"})을, 실패하면 <번호>.fail.json({"why"})을 남기고 영상은 지운다.
-<번호>.box.json 은 게시 직전에 끊겼을 때 이미 올라갔는지 확인하는 데 쓴다.
+PC가 'reels' 릴리스에 <번호>.mp4 와 <번호>.json({"caption", "ai"})을 넣어 두면, 매일 밤 9시쯤 먼저 넣은 것부터 하나만 올린다.
+짧은 시간에 여러 개를 올리면 인스타그램이 스팸으로 보고 게시를 막는다(2026-12-29에 겪음). 그래서 하루 하나이고,
+마지막 게시물에서 3시간이 안 지났으면 기다렸다가 올린다. 막히면 바로 다시 하지 않고 다음 날 한 번 더 한다.
+번호(NO)를 주고 부르면 그 영상을 바로 올린다. 손으로 할 때만 쓴다.
+끝나면 <번호>.done.json({"id", "url"})을 남기고 영상은 지운다. <번호>.box.json 은 이미 올라갔는지 확인하는 데 쓴다.
+먼데이 앱이 읽는 결과는 릴리스 설명에 JSON으로 적는다: {"done": {번호: 주소}, "fail": {번호: 이유}, "tries": {번호: 횟수}}
 """
+import datetime as dt
 import json
 import os
 import pathlib
@@ -18,6 +22,8 @@ import urllib.request
 import meta_api as api
 
 TAG = "reels"
+GAP = dt.timedelta(hours=3)
+BLOCK = "2207051"  # 인스타그램이 스팸으로 보고 게시를 막았을 때의 번호
 TMP = pathlib.Path(tempfile.mkdtemp())
 
 
@@ -30,6 +36,40 @@ def gh(*args, ok=False):
 
 def names():
     return {a["name"] for a in json.loads(gh("view", TAG, "--json", "assets").stdout)["assets"]}
+
+
+def note(change=None):
+    """앱이 읽는 결과를 읽거나 고친다."""
+    body = json.loads(gh("view", TAG, "--json", "body").stdout)["body"]
+    try:
+        d = json.loads(body)
+    except ValueError:
+        d = {}
+    d = {k: d.get(k, {}) for k in ("done", "fail", "tries")}
+    if change:
+        change(d)
+        gh("edit", TAG, "--notes", json.dumps(d, ensure_ascii=False))
+    return d
+
+
+def next_up():
+    """차례가 된 번호. 세 번 실패한 것은 건너뛴다."""
+    assets = json.loads(gh("view", TAG, "--json", "assets").stdout)["assets"]
+    have, tries = {a["name"] for a in assets}, note()["tries"]
+    for a in sorted(assets, key=lambda a: a["createdAt"]):
+        m = re.fullmatch(r"(\d{2,3})\.mp4", a["name"])
+        if m and f"{m[1]}.json" in have and f"{m[1]}.done.json" not in have and tries.get(m[1], 0) < 3:
+            return m[1]
+
+
+def breathe(user, token):
+    """마지막 게시물에서 GAP이 지날 때까지 기다린다."""
+    last = api.get(f"{api.FB_GRAPH}/{user}/media", fields="timestamp", limit="1", access_token=token).get("data", [])
+    if last:
+        ago = dt.datetime.now(dt.timezone.utc) - dt.datetime.strptime(last[0]["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+        if ago < GAP:
+            print(f"마지막 게시물에서 {ago.seconds // 60}분 지남. 3시간이 될 때까지 기다림", flush=True)
+            time.sleep((GAP - ago).total_seconds())
 
 
 def pull(name):
@@ -61,7 +101,12 @@ def address(name):
 
 
 def main():
-    no = os.environ["NO"]
+    no = os.environ.get("NO", "")
+    queued = not no
+    if queued:
+        no = next_up()
+        if not no:
+            return print("기다리는 릴스 없음")
     if not re.fullmatch(r"\d{2,3}", no):
         sys.exit("번호가 이상해요")
     user, token = api.env("IG_USER_ID"), api.env("IG_TOKEN")
@@ -69,6 +114,8 @@ def main():
     if f"{no}.done.json" in have:
         return print("이미 올린 릴스예요")
     try:
+        if queued:
+            breathe(user, token)
         box = json.loads(pull(f"{no}.box.json").read_text())["id"] if f"{no}.box.json" in have else None
         if box:
             state = api.get(f"{api.FB_GRAPH}/{box}", fields="status_code", access_token=token).get("status_code")
@@ -91,7 +138,12 @@ def main():
         print(f"::error::릴스 게시 실패: {e}")
         if os.environ.get("DRY") == "true":
             sys.exit(1)
-        push(f"{no}.fail.json", {"why": str(e)[:300]})
+        why = "인스타그램이 잠깐 게시를 막았어요" if BLOCK in str(e) else "인스타그램에 올리지 못했어요"
+
+        def fail(d):
+            d["tries"][no] = n = d["tries"].get(no, 0) + 1
+            d["fail"][no] = why + (" · 내일 밤에 다시 올려요" if n < 3 else " · 세 번 해 봤는데 안 돼서 멈췄어요")
+        note(fail)
         sys.exit(1)
     url = ""
     for _ in range(5):  # 주소를 못 받아도 게시는 된 것이다
@@ -103,7 +155,13 @@ def main():
             break
         time.sleep(5)
     push(f"{no}.done.json", {"id": media, "url": url, "ai": bool(meta.get("ai"))})
-    for name in (f"{no}.mp4", f"{no}.json", f"{no}.box.json", f"{no}.fail.json"):
+
+    def done(d):
+        d["done"][no] = url or "https://www.instagram.com/tangmango/"
+        d["fail"].pop(no, None)
+        d["tries"].pop(no, None)
+    note(done)
+    for name in (f"{no}.mp4", f"{no}.json", f"{no}.box.json"):
         gh("delete-asset", TAG, name, "-y", ok=True)
     print(f"릴스 게시 완료: {url or media}")
 

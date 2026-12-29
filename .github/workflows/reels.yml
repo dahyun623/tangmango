@@ -1,12 +1,14 @@
 name: 릴스 게시
 
-# 먼데이 앱에서 누른 쇼츠를 인스타그램 릴스로 올린다. PC가 영상을 'reels' 릴리스에 넣고 부른다.
+# 먼데이 앱에서 누른 쇼츠를 인스타그램 릴스로 올린다. PC가 영상을 'reels' 릴리스에 넣어 두면 밤 9시쯤 하루에 하나씩 올린다.
 on:
+  schedule:
+    - cron: "7 12 * * *"  # 한국 시간 21:07
   workflow_dispatch:
     inputs:
       "no":  # 따옴표가 없으면 YAML이 "아니오"로 읽는다
-        description: "영상 번호 (예: 01)"
-        required: true
+        description: "영상 번호 (예: 01). 비우면 차례가 된 것"
+        required: false
       dry:
         description: "시험만 (게시하지 않음)"
         type: boolean
@@ -22,7 +24,7 @@ permissions:
 jobs:
   reel:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 230
     steps:
       - uses: actions/checkout@v4
       - name: 인스타그램 릴스 게시
