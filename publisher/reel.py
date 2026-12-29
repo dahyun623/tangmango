@@ -1,11 +1,14 @@
 """탕망고 쇼츠를 인스타그램 릴스로 올린다. 같은 번호는 두 번 올리지 않는다.
 
-PC가 'reels' 릴리스에 <번호>.mp4 와 <번호>.json({"caption", "ai"})을 넣어 두면, 매일 밤 9시쯤 먼저 넣은 것부터 하나만 올린다.
-짧은 시간에 여러 개를 올리면 인스타그램이 스팸으로 보고 게시를 막는다(2026-12-29에 겪음). 그래서 하루 하나이고,
-마지막 게시물에서 3시간이 안 지났으면 기다렸다가 올린다. 막히면 바로 다시 하지 않고 다음 날 한 번 더 한다.
+PC가 'reels' 릴리스에 <번호>.mp4 와 <번호>.json({"caption", "ai", "after"})을 넣어 둔다. after는 유튜브에 공개되는 시각(UTC)이다.
+30분마다 돌면서, 그 시각이 지난 것을 먼저 공개된 것부터 하나 올린다. 유튜브와 거의 같이 올라간다(2026-12-29에 다현이 정함).
+짧은 시간에 여러 개를 올리면 인스타그램이 스팸으로 볼 수 있어서(2026-12-29에 겪음):
+  - 마지막 게시물에서 1시간이 안 지났으면 이번에는 쉬고 다음에 올린다.
+  - 카드뉴스가 올라가는 오후 6시 바로 앞뒤(17:15~18:10)에는 쉰다.
+  - 막히면 12시간, 다른 오류면 2시간 쉬었다가 다시 한다. 한 영상에 세 번까지.
 번호(NO)와 NOW=true 를 주고 부르면 그 영상을 바로 올린다. 손으로 할 때만 쓴다.
 끝나면 <번호>.done.json({"id", "url"})을 남기고 영상은 지운다. <번호>.box.json 은 이미 올라갔는지 확인하는 데 쓴다.
-먼데이 앱이 읽는 결과는 릴리스 설명에 JSON으로 적는다: {"done": {번호: 주소}, "fail": {번호: 이유}, "tries": {번호: 횟수}}
+먼데이 앱이 읽는 결과는 릴리스 설명에 JSON으로 적는다: {"done": {번호: 주소}, "fail": {번호: 이유}, "tries": {번호: 횟수}, "hold": 쉬는 시각}
 """
 import datetime as dt
 import json
@@ -22,7 +25,9 @@ import urllib.request
 import meta_api as api
 
 TAG = "reels"
-GAP = dt.timedelta(hours=3)
+GAP = dt.timedelta(minutes=60)
+KST = dt.timezone(dt.timedelta(hours=9))
+QUIET = ((17, 15), (18, 10))  # 카드뉴스 자리
 BLOCK = "2207051"  # 인스타그램이 스팸으로 보고 게시를 막았을 때의 번호
 TMP = pathlib.Path(tempfile.mkdtemp())
 
@@ -45,31 +50,49 @@ def note(change=None):
         d = json.loads(body)
     except ValueError:
         d = {}
-    d = {k: d.get(k, {}) for k in ("done", "fail", "tries")}
+    d = {**{k: d.get(k, {}) for k in ("done", "fail", "tries")}, "hold": d.get("hold", "")}
     if change:
         change(d)
         gh("edit", TAG, "--notes", json.dumps(d, ensure_ascii=False))
     return d
 
 
+def now():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def when(t):
+    return dt.datetime.fromisoformat(t.replace("Z", "+00:00"))
+
+
 def next_up():
-    """차례가 된 번호. 세 번 실패한 것은 건너뛴다."""
+    """유튜브에 이미 공개된 것 가운데 가장 먼저 공개된 번호. 세 번 실패한 것은 건너뛴다."""
     assets = json.loads(gh("view", TAG, "--json", "assets").stdout)["assets"]
-    have, tries = {a["name"] for a in assets}, note()["tries"]
-    for a in sorted(assets, key=lambda a: a["createdAt"]):
+    have, tries, ready = {a["name"] for a in assets}, note()["tries"], []
+    for a in assets:
         m = re.fullmatch(r"(\d{2,3})\.mp4", a["name"])
         if m and f"{m[1]}.json" in have and f"{m[1]}.done.json" not in have and tries.get(m[1], 0) < 3:
-            return m[1]
+            t = json.loads(pull(f"{m[1]}.json").read_text(encoding="utf-8")).get("after") or a["createdAt"]
+            print(f"{m[1]}번: 유튜브 공개 {when(t).astimezone(KST):%m-%d %H:%M}")
+            if when(t) <= now():
+                ready.append((when(t), m[1]))
+    return min(ready)[1] if ready else None
 
 
-def breathe(user, token):
-    """마지막 게시물에서 GAP이 지날 때까지 기다린다."""
+def rest(user, token):
+    """지금 올리면 안 되는 이유. 올려도 되면 빈 글자."""
+    hold = note()["hold"]
+    if hold and when(hold) > now():
+        return f"{when(hold).astimezone(KST):%m-%d %H:%M}까지 쉬는 중"
+    k = now().astimezone(KST)
+    if QUIET[0] <= (k.hour, k.minute) < QUIET[1]:
+        return "카드뉴스가 올라가는 시간"
     last = api.get(f"{api.FB_GRAPH}/{user}/media", fields="timestamp", limit="1", access_token=token).get("data", [])
     if last:
-        ago = dt.datetime.now(dt.timezone.utc) - dt.datetime.strptime(last[0]["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+        ago = now() - dt.datetime.strptime(last[0]["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
         if ago < GAP:
-            print(f"마지막 게시물에서 {ago.seconds // 60}분 지남. 3시간이 될 때까지 기다림", flush=True)
-            time.sleep((GAP - ago).total_seconds())
+            return f"마지막 게시물에서 {ago.seconds // 60}분 지남"
+    return ""
 
 
 def pull(name):
@@ -102,9 +125,7 @@ def address(name):
 
 def main():
     no = os.environ.get("NO", "")
-    queued = not no
-    if no and os.environ.get("NOW") != "true" and os.environ.get("DRY") != "true":
-        return print(f"{no}번은 밤 9시쯤 차례대로 올라가요")
+    queued = not no or os.environ.get("NOW") != "true" and os.environ.get("DRY") != "true"  # 번호만 주면 차례대로
     if queued:
         no = next_up()
         if not no:
@@ -112,12 +133,12 @@ def main():
     if not re.fullmatch(r"\d{2,3}", no):
         sys.exit("번호가 이상해요")
     user, token = api.env("IG_USER_ID"), api.env("IG_TOKEN")
+    if queued and (why := rest(user, token)):
+        return print(f"{no}번은 다음에: {why}")
     have = names()
     if f"{no}.done.json" in have:
         return print("이미 올린 릴스예요")
     try:
-        if queued:
-            breathe(user, token)
         box = json.loads(pull(f"{no}.box.json").read_text())["id"] if f"{no}.box.json" in have else None
         if box:
             state = api.get(f"{api.FB_GRAPH}/{box}", fields="status_code", access_token=token).get("status_code")
@@ -145,11 +166,13 @@ def main():
         print(f"::error::릴스 게시 실패: {e}")
         if os.environ.get("DRY") == "true":
             sys.exit(1)
-        why = "인스타그램이 잠깐 게시를 막았어요" if BLOCK in str(e) else "인스타그램에 올리지 못했어요"
+        blocked = BLOCK in str(e)
+        why = "인스타그램이 잠깐 게시를 막았어요" if blocked else "인스타그램에 올리지 못했어요"
 
         def fail(d):
             d["tries"][no] = n = d["tries"].get(no, 0) + 1
-            d["fail"][no] = why + (" · 내일 밤에 다시 올려요" if n < 3 else " · 세 번 해 봤는데 안 돼서 멈췄어요")
+            d["hold"] = (now() + dt.timedelta(hours=12 if blocked else 2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            d["fail"][no] = why + (f" · {12 if blocked else 2}시간 뒤에 다시 올려요" if n < 3 else " · 세 번 해 봤는데 안 돼서 멈췄어요")
         note(fail)
         sys.exit(1)
     url = ""
@@ -164,7 +187,7 @@ def main():
     push(f"{no}.done.json", {"id": media, "url": url, "ai": bool(meta.get("ai"))})
 
     def done(d):
-        d["done"][no] = url or "https://www.instagram.com/tangmango/"
+        d["done"][no] = url or "https://www.instagram.com/tangmango_card/"
         d["fail"].pop(no, None)
         d["tries"].pop(no, None)
     note(done)
