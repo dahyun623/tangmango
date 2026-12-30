@@ -1,0 +1,42 @@
+{
+  "slug": "2026-12-30-mew-ex-30th-drop",
+  "rank": 2,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준 12월 26일 거래까지, PokeInvest 12월 28일 기준",
+  "links": [
+    "https://pokeka.xyz/jp/en/card/au023ub72htg",
+    "https://www.pokeinvest.io/card/japanese-30th-celebration/mew-ex-135"
+  ],
+  "caption": "뮤 ex 많이 내려왔네\n시세: POKEKA (pokeka.xyz) 기준 12월 26일 거래까지, PokeInvest 12월 28일 기준\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #뮤 #30thCELEBRATION #PSA10",
+  "threads": "뮤 ex 많이 내려왔네\n시세: POKEKA (pokeka.xyz) 기준 12월 26일 거래까지, PokeInvest 12월 28일 기준",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "30th CELEBRATION · 일본판 PSA 10",
+      "title": "[[뮤 ex]]\n일주일 새 25~50% 하락",
+      "art": {"main": "chart_down", "side": "slab", "accent": "sparkles"}
+    },
+    {
+      "type": "number",
+      "title": "PSA 10\n[[14일 중간값]]",
+      "photo_page": "https://www.pokeinvest.io/card/japanese-30th-celebration/mew-ex-135",
+      "label": "12월 28일 기준 · 직전 14일보다 34% 하락",
+      "number": "113달러"
+    },
+    {
+      "type": "number",
+      "title": "10월 말\n[[PSA 10 시세]]",
+      "photo_page": "https://pokeka.xyz/jp/en/card/au023ub72htg",
+      "label": "10월 27일 기준 90일 중간값",
+      "number": "385달러"
+    },
+    {
+      "type": "list",
+      "title": "같은 주\n[[움직인 PSA 10]]",
+      "rows": [
+        {"icon": "chart_down", "title": "레쿠쟈 EX", "desc": "30th CELEBRATION 일본판\n25~50% 하락", "photo_page": "https://pokeka.xyz/jp/en/card/aui4l8og9s9t"},
+        {"icon": "fire", "title": "리자몽 ex", "desc": "포켓몬 카드 151 SR 일본판\n3일 33건 거래, 평소 3배", "photo_page": "https://pokeka.xyz/jp/en/card/1qnmmtsdwka1x"},
+        {"icon": "chart_up", "title": "팬텀", "desc": "영문판 Perfect Order\n25~50% 상승", "photo_page": "https://pokeka.xyz/en/en/card/1gq72zn7vw8nf"}
+      ]
+    }
+  ]
+}
