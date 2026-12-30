@@ -1,0 +1,34 @@
+{
+  "slug": "2026-12-30-morning-sun-supplies",
+  "rank": 1,
+  "sources": "출처: 포켓몬코리아 공식 (12월 30일)",
+  "links": [
+    "https://pokemoncard.co.kr/card/1016",
+    "https://pokemoncard.co.kr/card/1015"
+  ],
+  "photo_credit": "사진: 포켓몬코리아",
+  "caption": "새해엔 용품부터 바꿔볼까\n출처: 포켓몬코리아 공식 (12월 30일)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #플레이매트 #덱케이스 #포켓몬카드용품",
+  "threads": "새해엔 용품부터 바꿔볼까\n출처: 포켓몬코리아 공식 (12월 30일)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "플레이매트·덱 케이스 · 포켓몬코리아",
+      "title": "[[MORNING SUN]]\n1월 4일 발매",
+      "art": {"main": "package", "side": "calendar", "accent": "sparkles"}
+    },
+    {
+      "type": "number",
+      "title": "[[플레이매트]]",
+      "photo_page": "https://pokemoncard.co.kr/card/1016",
+      "label": "1인용 1장 · 1월 4일(월) 발매",
+      "number": "20,000원"
+    },
+    {
+      "type": "number",
+      "title": "[[더블 덱 케이스]]",
+      "photo_page": "https://pokemoncard.co.kr/card/1015",
+      "label": "덱 케이스 1개 · 속박스 2개 · 칸막이 3개",
+      "number": "10,000원"
+    }
+  ]
+}
