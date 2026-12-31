@@ -1,4 +1,4 @@
-"""Publish one post folder (posts/<name>) to Instagram and Threads as a carousel.
+"""Publish one post folder (posts/<name>) to Instagram and Threads as a carousel (one image: a plain photo post).
 
 A post folder holds:
   01.jpg, 02.jpg, ...   slides in order (JPEG, 1080x1350)
@@ -21,8 +21,8 @@ def raw_url(repo, sha, path):
 def load_post(post_dir):
     post_dir = pathlib.Path(post_dir)
     images = sorted(post_dir.glob("*.jpg"))
-    if not 2 <= len(images) <= 10:
-        raise SystemExit(f"{post_dir}: 이미지는 2~10장이어야 해요 (지금 {len(images)}장)")
+    if not 1 <= len(images) <= 10:
+        raise SystemExit(f"{post_dir}: 이미지는 1~10장이어야 해요 (지금 {len(images)}장)")
     caption = (post_dir / "caption.txt").read_text(encoding="utf-8").strip()
     threads_file = post_dir / "threads.txt"
     threads_text = threads_file.read_text(encoding="utf-8").strip() if threads_file.exists() else caption
@@ -42,14 +42,16 @@ def main():
     failed = False
     if only in ("all", "instagram"):
         try:
-            media_id = api.ig_publish_carousel(api.env("IG_USER_ID"), api.env("IG_TOKEN"), urls, caption)
+            user, token = api.env("IG_USER_ID"), api.env("IG_TOKEN")
+            media_id = api.ig_publish_image(user, token, urls[0], caption) if len(urls) == 1 else api.ig_publish_carousel(user, token, urls, caption)
             print(f"인스타그램 게시 완료: {media_id}")
         except api.ApiError as e:
             failed = True
             print(f"::error::인스타그램 게시 실패: {e}")
     if only in ("all", "threads"):
         try:
-            thread_id = api.threads_publish_carousel(api.env("THREADS_TOKEN"), urls, threads_text)
+            token = api.env("THREADS_TOKEN")
+            thread_id = api.threads_publish_image(token, urls[0], threads_text) if len(urls) == 1 else api.threads_publish_carousel(token, urls, threads_text)
             print(f"스레드 게시 완료: {thread_id}")
         except api.ApiError as e:
             failed = True

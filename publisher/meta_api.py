@@ -104,6 +104,17 @@ def ig_publish_carousel(ig_user_id, token, image_urls, caption):
     return ig_media_publish(ig_user_id, token, carousel, caption)
 
 
+def ig_publish_image(ig_user_id, token, image_url, caption):
+    """사진 한 장짜리 글. (인사 글처럼 넘겨 볼 것이 없을 때)"""
+    found = ig_find(ig_user_id, token, caption)
+    if found:  # 같은 글을 두 번 올리지 않는다
+        print(f"인스타그램에 이미 올라가 있어서 다시 올리지 않음: {found}")
+        return found
+    box = post(f"{FB_GRAPH}/{ig_user_id}/media", image_url=image_url, caption=caption, access_token=token)["id"]
+    ig_wait_ready(box, token)
+    return ig_media_publish(ig_user_id, token, box, caption)
+
+
 # ---------- Threads (graph.threads.net) ----------
 
 def threads_me(token):
@@ -148,3 +159,11 @@ def threads_publish_carousel(token, image_urls, text):
     threads_wait_ready(carousel, token)
     published = post(f"{THREADS_GRAPH}/{user_id}/threads_publish", creation_id=carousel, access_token=token)
     return published["id"]
+
+
+def threads_publish_image(token, image_url, text):
+    """사진 한 장짜리 글."""
+    user_id = threads_me(token)["id"]
+    box = post(f"{THREADS_GRAPH}/{user_id}/threads", media_type="IMAGE", image_url=image_url, text=text, access_token=token)["id"]
+    threads_wait_ready(box, token)
+    return post(f"{THREADS_GRAPH}/{user_id}/threads_publish", creation_id=box, access_token=token)["id"]
