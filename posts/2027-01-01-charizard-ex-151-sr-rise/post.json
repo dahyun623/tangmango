@@ -1,0 +1,55 @@
+{
+  "slug": "2027-01-01-charizard-ex-151-sr-rise",
+  "rank": 2,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준 12월 28일 거래까지, PokeInvest 12월 29일 거래까지",
+  "links": [
+    "https://pokeka.xyz/jp/en/card/1qnmmtsdwka1x",
+    "https://www.pokeinvest.io/card/japanese-scarlet-and-violet-151/charizard-ex-185"
+  ],
+  "caption": "새해에도 리자몽은 리자몽\n시세: POKEKA (pokeka.xyz) 기준 12월 28일 거래까지, PokeInvest 12월 29일 거래까지\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #리자몽 #포켓몬카드151 #PSA10",
+  "threads": "새해에도 리자몽은 리자몽\n시세: POKEKA (pokeka.xyz) 기준 12월 28일 거래까지, PokeInvest 12월 29일 거래까지",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "포켓몬 카드 151 SR · 일본판 PSA 10",
+      "title": "[[리자몽 ex]]\n일주일 새 25~50% 상승",
+      "art": {
+        "main": "chart_up",
+        "side": "slab",
+        "accent": "fire"
+      }
+    },
+    {
+      "type": "number",
+      "title": "PSA 10\n[[일주일 거래]]",
+      "photo_page": "https://pokeka.xyz/jp/en/card/1qnmmtsdwka1x",
+      "label": "직전 일주일 36건 · 12월 28일 거래까지",
+      "number": "63건"
+    },
+    {
+      "type": "number",
+      "title": "PSA 10\n[[14일 중간값]]",
+      "photo_page": "https://www.pokeinvest.io/card/japanese-scarlet-and-violet-151/charizard-ex-185",
+      "label": "직전 14일 대비 27% 상승 · 12월 29일",
+      "number": "85달러"
+    },
+    {
+      "type": "list",
+      "title": "같은 주\n[[오른 PSA 10]]",
+      "rows": [
+        {
+          "icon": "chart_up",
+          "title": "난천의 패기",
+          "desc": "일본판 VSTAR 유니버스 SAR\n한 달 전 대비 25~50% 상승",
+          "photo_page": "https://pokeka.xyz/jp/en/card/ckx16wmsk9um"
+        },
+        {
+          "icon": "chart_up",
+          "title": "아르세우스 V",
+          "desc": "일본판 스타버스 SR\n25~50% 상승",
+          "photo_page": "https://pokeka.xyz/jp/en/card/2g6hw551fbeg9"
+        }
+      ]
+    }
+  ]
+}
