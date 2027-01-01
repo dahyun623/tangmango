@@ -1,0 +1,37 @@
+{
+  "slug": "2027-01-01-collection-file-premium",
+  "rank": 1,
+  "sources": "출처: 포켓몬코리아 공식 (12월 31일)",
+  "links": [
+    "https://pokemoncard.co.kr/card/1017"
+  ],
+  "photo_credit": "사진: 포켓몬코리아",
+  "caption": "새해 바인더 정리 각\n출처: 포켓몬코리아 공식 (12월 31일)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #컬렉션파일 #카드바인더 #포켓몬카드용품",
+  "threads": "새해 바인더 정리 각\n출처: 포켓몬코리아 공식 (12월 31일)",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "컬렉션 파일 프리미엄 · 포켓몬코리아",
+      "title": "[[컬렉션 파일]] 9종\n1월 4일 발매",
+      "art": {"main": "package", "side": "calendar", "accent": "sparkles"}
+    },
+    {
+      "type": "number",
+      "title": "[[관동]] 등 9종",
+      "photo_page": "https://pokemoncard.co.kr/card/1017",
+      "label": "관동 기준 · 1월 4일(월) 발매",
+      "number": "25,000원"
+    },
+    {
+      "type": "bullets",
+      "title": "[[구성]]",
+      "photo_page": "https://pokemoncard.co.kr/card/1017",
+      "art": {"main": "package", "badge": "check"},
+      "bullets": [
+        "컬렉션 파일 1개",
+        "인덱스 시트 2장",
+        "9칸 리필 시트 10장"
+      ]
+    }
+  ]
+}
