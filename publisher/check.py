@@ -19,4 +19,14 @@ except (api.ApiError, SystemExit) as e:
     ok = False
     print(f"::error::인스타그램 연결 실패: {e}")
 
+# 릴스에 붙일 수 있는 음악을 찾아지는지 본다 (읽기만. 안 돼도 실패로 치지 않는다)
+for word in ("", "lofi"):
+    try:
+        q = {"search_query": word} if word else {}
+        r = api.get(f"{api.FB_GRAPH}/ig_audio", audio_type="music", user_id=api.env("IG_USER_ID"), access_token=api.env("IG_TOKEN"), **q)
+        items = r.get("data", [])
+        print(f"음악 찾기 OK ({word or '유행'}): {len(items)}개", [(a.get("display_artist"), a.get("title"), a.get("duration_in_ms")) for a in items[:5]])
+    except (api.ApiError, SystemExit) as e:
+        print(f"음악 찾기 안 됨 ({word or '유행'}): {e}")
+
 sys.exit(0 if ok else 1)
