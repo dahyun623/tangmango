@@ -1,7 +1,7 @@
 """Publish one post folder (posts/<name>) to Instagram and Threads as a carousel (one image: a plain photo post).
 
 A post folder holds:
-  01.jpg, 02.jpg, ...   slides in order (JPEG, 1080x1350)
+  01.jpg, 02.jpg, ...   slides in order (JPEG, 1080x1080 (예전 글은 1080x1350))
   caption.txt           Instagram caption
   threads.txt           Threads text (500 characters max); falls back to caption.txt
 """

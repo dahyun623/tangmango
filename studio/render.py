@@ -6,6 +6,8 @@ Usage:  python3 studio/render.py studio/drafts/<slug>.json [--sheet /tmp/sheet.p
 Photo: studio/photos/<slug>.jpg|jpeg|png|webp 가 있으면 표지에 크게 들어간다.
        사진 아래 출처 문구는 studio/photos/<slug>.txt 첫 줄 → 원고 "photo_credit" → "사진: <sources>" 순서로 정한다.
 
+새 모양(1:1, 첫 장이 "news")의 장 종류는 studio/news.py 맨 위에 있다. 아래는 예전 모양(4:5, 첫 장이 "cover")이다.
+
 Spec (see studio/HOW_TO_POST.md for the full guide):
 {
   "slug": "2026-12-20-short-english-words",
@@ -33,6 +35,8 @@ import pathlib
 import re
 import subprocess
 import sys
+
+import news
 
 ROOT = pathlib.Path(__file__).resolve().parent
 REPO = ROOT.parent
@@ -76,6 +80,7 @@ def load_photo(stem, spec):
     except Exception as e:  # 못 여는 파일이면 사진 없이 만든다
         print(f"사진을 열 수 없어서 빼고 그려요: {path.name} ({e})")
         return None
+    ratio = im.width / im.height
     im.thumbnail((1600, 1600))
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=90)
@@ -86,12 +91,12 @@ def load_photo(stem, spec):
     if txt.exists():
         credit = (txt.read_text(encoding="utf-8").strip().splitlines() or [""])[0].strip()
     credit = credit or spec.get("photo_credit") or "사진: " + re.sub(r"^출처\s*:\s*", "", spec["sources"])
-    return uri, credit
+    return uri, credit, ratio
 
 
 def find_photo(spec):
-    """Cover photo: <slug> (from links[0]) or <slug>-01 (from the cover's photo_page)."""
-    return load_photo(spec["slug"], spec) or load_photo(f"{spec['slug']}-01", spec)
+    """Cover photo: <slug>-01 (첫 장의 photo_page) 가 있으면 그것, 없으면 <slug> (links[0])."""
+    return load_photo(f"{spec['slug']}-01", spec) or load_photo(spec["slug"], spec)
 
 
 def slide_photo(page, row=None):
@@ -100,7 +105,7 @@ def slide_photo(page, row=None):
 
 
 def photo_box(photo, cls="bphoto"):
-    uri, credit = photo
+    uri, credit = photo[:2]
     return f"""<div class="{cls}">
     <img class="pfg" src="{uri}">
     <div class="credit">{html.escape(credit)}</div>
@@ -334,8 +339,9 @@ def main():
     slides = [s for s in spec["slides"] if s.get("type") != "closing"]
     if not 2 <= len(slides) <= 8:
         raise SystemExit("본문 슬라이드는 2~8장이어야 해요 (마무리 장은 자동으로 붙어요)")
-    if slides[0]["type"] != "cover":
-        raise SystemExit("첫 장은 cover 여야 해요")
+    is_news = slides[0]["type"] == "news"  # 새 모양(1:1). 예전 모양은 첫 장이 cover
+    if not is_news and slides[0]["type"] != "cover":
+        raise SystemExit("첫 장은 news 여야 해요")
     threads = (spec.get("threads") or spec["caption"]).strip()
     links = [u.strip() for u in spec.get("links", []) if u.strip()]
     if links:  # 스레드는 링크가 눌리니까 원문 링크를 끝에 붙임
@@ -346,7 +352,11 @@ def main():
     SPEC = spec
     PHOTO = find_photo(spec)
     total = len(slides) + 1
-    pages = [KINDS[s["type"]](s, i + 1, total) for i, s in enumerate(slides)] + [s_closing(spec["sources"])]
+    height = 1080 if is_news else 1350
+    if is_news:  # 마무리 장 없이 원고의 장만
+        pages = [news.page(s, PHOTO if i == 0 else slide_photo(i + 1), ROOT) for i, s in enumerate(slides)]
+    else:
+        pages = [KINDS[s["type"]](s, i + 1, total) for i, s in enumerate(slides)] + [s_closing(spec["sources"])]
 
     out = pathlib.Path(out_arg) if out_arg else REPO / "posts" / spec["slug"]
     out.mkdir(parents=True, exist_ok=True)
@@ -359,33 +369,33 @@ def main():
     from playwright.sync_api import sync_playwright
     from PIL import Image
 
-    links = font_links()
+    links = "" if is_news else font_links()
     tmp = pathlib.Path("/tmp/tangmango_render")
     tmp.mkdir(exist_ok=True)
     shots = []
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-        page = browser.new_page(viewport={"width": 1080, "height": 1350})
+        page = browser.new_page(viewport={"width": 1080, "height": height})
         for i, body in enumerate(pages, 1):
             doc = tmp / f"s{i}.html"
-            doc.write_text(f'<!doctype html><html><head><meta charset="utf-8">{links}<style>{CSS}</style></head><body>{body}</body></html>', encoding="utf-8")
+            doc.write_text(body if is_news else f'<!doctype html><html><head><meta charset="utf-8">{links}<style>{CSS}</style></head><body>{body}</body></html>', encoding="utf-8")
             page.goto(doc.as_uri())
             page.evaluate("document.fonts.ready")
             page.wait_for_timeout(500)
             png = tmp / f"s{i}.png"
-            page.screenshot(path=str(png), clip={"x": 0, "y": 0, "width": 1080, "height": 1350})
+            page.screenshot(path=str(png), clip={"x": 0, "y": 0, "width": 1080, "height": height})
             Image.open(png).convert("RGB").save(out / f"{i:02d}.jpg", quality=92)
             shots.append(png)
         browser.close()
 
     if sheet:
-        ims = [Image.open(s).resize((360, 450)) for s in shots]
+        ims = [Image.open(s).resize((360, height // 3)) for s in shots]
         cols = 3
         rows = (len(ims) + cols - 1) // cols
-        board = Image.new("RGB", (cols * 370, rows * 460), "white")
+        board = Image.new("RGB", (cols * 370, rows * (height // 3 + 10)), "#888")
         for i, im in enumerate(ims):
             r, c = divmod(i, cols)
-            board.paste(im, (c * 370, r * 460))
+            board.paste(im, (c * 370, r * (height // 3 + 10)))
         board.save(sheet)
     print(f"완료: {out} ({len(pages)}장, 표지 사진 {'있음' if PHOTO else '없음'})")
 
