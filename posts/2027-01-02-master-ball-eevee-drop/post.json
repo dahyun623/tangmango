@@ -1,0 +1,66 @@
+{
+  "slug": "2027-01-02-master-ball-eevee-drop",
+  "rank": 1,
+  "sources": "시세: POKEKA (pokeka.xyz) 기준, 12월 29일 거래까지",
+  "links": [
+    "https://pokeka.xyz/jp/en/card/17hx8p6chjivf",
+    "https://pokeka.xyz/jp/en/card/2cab2dpesnjfk"
+  ],
+  "caption": "이브이 한 주 만에 분위기 반전\n시세: POKEKA (pokeka.xyz) 기준, 12월 29일 거래까지\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #포켓몬카드시세 #이브이 #마스터볼 #PSA10",
+  "threads": "이브이 한 주 만에 분위기 반전\n시세: POKEKA (pokeka.xyz) 기준, 12월 29일 거래까지",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "테라스탈 페스타 ex · 일본판 PSA 10",
+      "title": "[[마스터볼 이브이]]\n일주일 새 25~50% 하락",
+      "art": {
+        "main": "chart_down",
+        "side": "slab",
+        "accent": "sparkles"
+      }
+    },
+    {
+      "type": "number",
+      "title": "PSA 10\n[[일주일 거래]]",
+      "photo_page": "https://pokeka.xyz/jp/en/card/17hx8p6chjivf",
+      "label": "직전 일주일 23건 · 12월 29일 거래까지",
+      "number": "10건"
+    },
+    {
+      "type": "bullets",
+      "title": "12월 22일 기준\n[[25% 넘게]] 상승",
+      "photo_page": "https://pokeka.xyz/jp/en/card/17hx8p6chjivf",
+      "art": {
+        "main": "chart_up",
+        "badge": "check"
+      },
+      "bullets": [
+        "일주일 거래 39건 (전주 14건)"
+      ]
+    },
+    {
+      "type": "list",
+      "title": "같은 주 일본판\n[[움직인 PSA 10]]",
+      "rows": [
+        {
+          "icon": "chart_down",
+          "title": "개굴닌자&조로아크 GX",
+          "desc": "태그 올스타즈 · 25~50% 하락",
+          "photo_page": "https://pokeka.xyz/jp/en/card/2cab2dpesnjfk"
+        },
+        {
+          "icon": "chart_up",
+          "title": "쥬피썬더",
+          "desc": "VMAX 클라이맥스 CHR · 25~50% 상승",
+          "photo_page": "https://pokeka.xyz/jp/en/card/16944sgzbwsad"
+        },
+        {
+          "icon": "chart_up",
+          "title": "제크로무",
+          "desc": "25th 프로모 · 25~50% 상승",
+          "photo_page": "https://pokeka.xyz/jp/en/card/dz30gmvahy6v"
+        }
+      ]
+    }
+  ]
+}
