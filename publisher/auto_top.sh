@@ -45,19 +45,12 @@ if [ "$PENDING" = "0" ] && [ -n "$JOB" ]; then
   WHY=$(gh api "repos/$REPO/check-runs/$JOB/annotations" --jq '.[].message' || true)
   IG=$(grep -cE '인스타그램 게시 실패: .*HTTP 4[0-9][0-9]' <<<"$WHY" || true)
   TH=$(grep -cE '스레드 게시 실패: .*HTTP 4[0-9][0-9]' <<<"$WHY" || true)
-  if [ "$IG" = "0" ] && [ "$TH" = "0" ]; then
-    # 승인·거절 기록이 없으면 게시 단계는 승인을 기다리다 끝난 것(아무 데도 안 올라감) → 아래에서 처음부터 게시
-    REVIEWED=$(gh api "repos/$REPO/actions/runs/$RUN_ID/approvals" --jq 'length' 2>/dev/null || echo "?")
-    if [ "$REVIEWED" != "0" ]; then echo "::error::게시에 실패했는데 다시 올려도 되는지 알 수 없어서 그대로 둠"; exit 1; fi
-    echo "승인 기록 없이 게시 단계가 끝남(게시 시도 없음) → 처음부터 게시"
-    PENDING=fresh
-  else
-    ONLY=all; [ "$TH" = "0" ] && ONLY=instagram; [ "$IG" = "0" ] && ONLY=threads
-    echo "못 올라간 곳에 다시 게시: $ONLY"
-    if [ "${DRY_RUN:-false}" = "true" ]; then echo "시험 실행이라 게시는 하지 않음"; exit 0; fi
-    SHA=$(git rev-parse HEAD) python3 publisher/publish.py "posts/$SLUG" "$ONLY"
-    exit 0
-  fi
+  if [ "$IG" = "0" ] && [ "$TH" = "0" ]; then echo "::error::게시에 실패했는데 다시 올려도 되는지 알 수 없어서 그대로 둠"; exit 1; fi
+  ONLY=all; [ "$TH" = "0" ] && ONLY=instagram; [ "$IG" = "0" ] && ONLY=threads
+  echo "못 올라간 곳에 다시 게시: $ONLY"
+  if [ "${DRY_RUN:-false}" = "true" ]; then echo "시험 실행이라 게시는 하지 않음"; exit 0; fi
+  SHA=$(git rev-parse HEAD) python3 publisher/publish.py "posts/$SLUG" "$ONLY"
+  exit 0
 fi
 if [ "$PENDING" = "0" ]; then
   echo "승인 대기가 아니라(이미 승인·거절됨) 그대로 둠"
@@ -68,7 +61,7 @@ fi
 STATE=$(gh api "repos/$REPO/actions/workflows/auto-top.yml" --jq .state || echo active)
 if [ "$STATE" != "active" ]; then echo "자동 게시가 꺼져 있어서 그대로 둠"; exit 0; fi
 
-if [ "$PENDING" != "fresh" ]; then gh run cancel "$RUN_ID"; fi
+gh run cancel "$RUN_ID"
 if [ "${DRY_RUN:-false}" = "true" ]; then
   echo "시험 실행이라 게시는 하지 않음"
   exit 0
