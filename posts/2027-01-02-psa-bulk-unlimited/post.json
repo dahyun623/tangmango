@@ -1,0 +1,49 @@
+{
+  "slug": "2027-01-02-psa-bulk-unlimited",
+  "sources": "출처: PSA 공식 발표 (1월 1일)",
+  "links": [
+    "https://x.com/PSAcard/status/2138983579283558520"
+  ],
+  "caption": "쟁여둔 카드 보낼 타이밍\n출처: PSA 공식 발표 (1월 1일)\n#포켓몬카드 #포켓몬 #포켓몬카드게임 #카드수집 #PSA #PSA감정 #그레이딩",
+  "threads": "쟁여둔 카드 보낼 타이밍\n출처: PSA 공식 발표 (1월 1일)",
+  "slides": [
+    {
+      "type": "news",
+      "tag": "속보",
+      "title": "PSA 벌크 감정\n[[무제한]]",
+      "note": "1월\n한 달만"
+    },
+    {
+      "type": "big",
+      "title": "한 달 50장 제한이",
+      "strike": "50장",
+      "big": "없어졌다",
+      "lines": [
+        "PSA 1월 1일 공식 발표"
+      ]
+    },
+    {
+      "type": "rows",
+      "title": "보내려면",
+      "rows": [
+        {
+          "label": "1장에",
+          "value": "4만 2천 원"
+        },
+        {
+          "label": "한 번에",
+          "value": "15장부터"
+        },
+        {
+          "label": "받기까지",
+          "value": "90~110영업일"
+        },
+        {
+          "label": "누가",
+          "value": "유료 회원만"
+        }
+      ],
+      "note": "31.99달러, 회원비 1년 149달러부터. 출처: PSA"
+    }
+  ]
+}
